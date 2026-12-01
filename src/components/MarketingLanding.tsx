@@ -142,6 +142,16 @@ export function MarketingLanding({ onGetStarted, onLogin }: MarketingLandingProp
             </button>
           </div>
           <p className="mt-4 text-sm text-muted">{t('landing.hero.platforms')}</p>
+          <p className="mt-2 text-sm">
+            <a
+              href="https://apps.apple.com/app/lardermind-ai-meal-planner/id6823048274"
+              target="_blank"
+              rel="noopener"
+              className="font-medium text-ink underline underline-offset-4 hover:text-muted"
+            >
+              {t('landing.hero.appStore')}
+            </a>
+          </p>
         </div>
       </header>
 
@@ -350,6 +360,11 @@ export function MarketingLanding({ onGetStarted, onLogin }: MarketingLandingProp
         <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
           <span className="font-display text-xl font-semibold text-ink">LarderMind</span>
           <ul className="flex gap-6 text-sm text-muted">
+            <li>
+              <a href="https://apps.apple.com/app/lardermind-ai-meal-planner/id6823048274" target="_blank" rel="noopener" className="hover:text-ink">
+                {t('landing.footer.appStore')}
+              </a>
+            </li>
             <li>
               <a href="/legal/privacy-policy.html" className="hover:text-ink">
                 {t('landing.footer.privacy')}

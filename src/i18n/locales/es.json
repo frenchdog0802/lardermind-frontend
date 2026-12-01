@@ -490,7 +490,8 @@
       "tagline": "Un asistente de IA que planifica tus comidas con lo que hay en tu despensa.",
       "signUp": "Regístrate gratis",
       "login": "Iniciar sesión",
-      "platforms": "Disponible en Web · iOS · Android"
+      "platforms": "Disponible en Web · iOS · Android",
+      "appStore": "Descárgala en el App Store"
     },
     "demo": {
       "eyebrow": "Míralo en acción",
@@ -546,7 +547,8 @@
       "privacy": "Privacidad",
       "terms": "Términos",
       "contact": "Contacto",
-      "copyright": "© 2026 LarderMind. Todos los derechos reservados."
+      "copyright": "© 2026 LarderMind. Todos los derechos reservados.",
+      "appStore": "Descárgala en el App Store"
     }
   },
   "pricing": {

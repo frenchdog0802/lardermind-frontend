@@ -487,7 +487,8 @@
       "tagline": "パントリーにある食材から献立を考えてくれるAIアシスタント。",
       "signUp": "無料で新規登録",
       "login": "ログイン",
-      "platforms": "Web · iOS · Android に対応"
+      "platforms": "Web · iOS · Android に対応",
+      "appStore": "App Storeでダウンロード"
     },
     "demo": {
       "eyebrow": "実際の動きを見る",
@@ -543,7 +544,8 @@
       "privacy": "プライバシー",
       "terms": "利用規約",
       "contact": "お問い合わせ",
-      "copyright": "© 2026 LarderMind. All rights reserved."
+      "copyright": "© 2026 LarderMind. All rights reserved.",
+      "appStore": "App Storeでダウンロード"
     }
   },
   "pricing": {

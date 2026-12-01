@@ -490,7 +490,8 @@
       "tagline": "An AI assistant that plans your meals from what's in your pantry.",
       "signUp": "Sign up free",
       "login": "Log in",
-      "platforms": "Works on Web · iOS · Android"
+      "platforms": "Works on Web · iOS · Android",
+      "appStore": "Download on the App Store"
     },
     "demo": {
       "eyebrow": "See it in action",
@@ -546,7 +547,8 @@
       "privacy": "Privacy",
       "terms": "Terms",
       "contact": "Contact",
-      "copyright": "© 2026 LarderMind. All rights reserved."
+      "copyright": "© 2026 LarderMind. All rights reserved.",
+      "appStore": "Download on the App Store"
     }
   },
   "pricing": {

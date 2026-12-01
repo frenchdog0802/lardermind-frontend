@@ -490,7 +490,8 @@
       "tagline": "Un assistant IA qui planifie tes repas à partir de ce qu’il y a dans ton garde-manger.",
       "signUp": "S’inscrire gratuitement",
       "login": "Connexion",
-      "platforms": "Disponible sur le Web · iOS · Android"
+      "platforms": "Disponible sur le Web · iOS · Android",
+      "appStore": "Télécharger sur l’App Store"
     },
     "demo": {
       "eyebrow": "Vois-le en action",
@@ -546,7 +547,8 @@
       "privacy": "Confidentialité",
       "terms": "Conditions",
       "contact": "Contact",
-      "copyright": "© 2026 LarderMind. Tous droits réservés."
+      "copyright": "© 2026 LarderMind. Tous droits réservés.",
+      "appStore": "Télécharger sur l’App Store"
     }
   },
   "pricing": {
