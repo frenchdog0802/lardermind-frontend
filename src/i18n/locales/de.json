@@ -490,7 +490,8 @@
       "tagline": "Ein KI-Assistent, der deine Mahlzeiten aus deinem Vorrat plant.",
       "signUp": "Kostenlos registrieren",
       "login": "Anmelden",
-      "platforms": "Für Web · iOS · Android"
+      "platforms": "Für Web · iOS · Android",
+      "appStore": "Laden im App Store"
     },
     "demo": {
       "eyebrow": "So funktioniert’s",
@@ -546,7 +547,8 @@
       "privacy": "Datenschutz",
       "terms": "AGB",
       "contact": "Kontakt",
-      "copyright": "© 2026 LarderMind. Alle Rechte vorbehalten."
+      "copyright": "© 2026 LarderMind. Alle Rechte vorbehalten.",
+      "appStore": "Laden im App Store"
     }
   },
   "pricing": {
