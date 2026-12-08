@@ -229,6 +229,8 @@
     "itemNamePlaceholder": "Search or add item name",
     "empty": "No items found",
     "emptyAskAi": "Ask AI with a pasted list",
+    "emptyPlanHint": "No ingredients yet? We'll plan and make your shopping list.",
+    "emptyPlanAi": "Plan my meals & shopping list",
     "quantity": "Quantity",
     "unit": "Unit",
     "expiry": "Expiry",
@@ -353,7 +355,8 @@
       "recipes": "Create a simple weeknight recipe from chicken, rice, and broccoli",
       "calendar": "Plan dinners for the rest of this week",
       "cook": "What can I cook with what I have?",
-      "pasteList": "Here’s what’s in my fridge:\n- chicken breast\n- rice\n- broccoli\n- soy sauce\n\nAdd these to my pantry, suggest recipes I can make, then tell me what I can cook."
+      "pasteList": "Here’s what’s in my fridge:\n- chicken breast\n- rice\n- broccoli\n- soy sauce\n\nAdd these to my pantry, suggest recipes I can make, then tell me what I can cook.",
+      "planNoPantry": "Plan my dinners for this week, and make a shopping list of everything I need to buy. My pantry is empty."
     },
     "suggestedPrompts": [
       "Here’s what’s in my fridge:\n- chicken breast\n- rice\n- broccoli\n- soy sauce\n\nAdd these to my pantry, suggest recipes I can make, then tell me what I can cook.",

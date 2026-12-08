@@ -695,13 +695,23 @@ export function PantryInventory({ onBack: _onBack, onOpenMenu, onAskAi }: Pantry
                             {searchQuery ? (
                                 <p className="text-muted text-sm mt-1">{t('common.tryDifferentSearch')}</p>
                             ) : onAskAi ? (
-                                <button
-                                    type="button"
-                                    onClick={() => onAskAi(t('ai.emptyPrompts.pasteList'))}
-                                    className="mt-4 text-sm font-medium text-herb hover:underline"
-                                >
-                                    {t('pantry.emptyAskAi')}
-                                </button>
+                                <>
+                                    <p className="text-muted text-sm mt-1">{t('pantry.emptyPlanHint')}</p>
+                                    <button
+                                        type="button"
+                                        onClick={() => onAskAi(t('ai.emptyPrompts.planNoPantry'))}
+                                        className="mt-4 block mx-auto rounded-full bg-herb px-4 py-2 text-sm font-semibold text-white hover:bg-herb-deep transition-colors"
+                                    >
+                                        {t('pantry.emptyPlanAi')}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => onAskAi(t('ai.emptyPrompts.pasteList'))}
+                                        className="mt-3 text-sm font-medium text-herb hover:underline"
+                                    >
+                                        {t('pantry.emptyAskAi')}
+                                    </button>
+                                </>
                             ) : null}
                         </div>
                     ) : (

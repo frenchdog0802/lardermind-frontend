@@ -229,6 +229,8 @@
     "itemNamePlaceholder": "Busca o agrega un nombre",
     "empty": "No se encontraron artículos",
     "emptyAskAi": "Pregunta a la IA con una lista pegada",
+    "emptyPlanHint": "¿Aún no tienes ingredientes? Planificaremos y haremos tu lista de compras.",
+    "emptyPlanAi": "Planificar comidas y lista de compras",
     "quantity": "Cantidad",
     "unit": "Unidad",
     "expiry": "Vencimiento",
@@ -353,7 +355,8 @@
       "recipes": "Crea una receta sencilla para entre semana con pollo, arroz y brócoli",
       "calendar": "Planifica las cenas del resto de esta semana",
       "cook": "¿Qué puedo cocinar con lo que tengo?",
-      "pasteList": "Esto es lo que hay en mi refrigerador:\n- pechuga de pollo\n- arroz\n- brócoli\n- salsa de soya\n\nAgrégalo a mi despensa, sugiere recetas que pueda preparar y dime qué puedo cocinar."
+      "pasteList": "Esto es lo que hay en mi refrigerador:\n- pechuga de pollo\n- arroz\n- brócoli\n- salsa de soya\n\nAgrégalo a mi despensa, sugiere recetas que pueda preparar y dime qué puedo cocinar.",
+      "planNoPantry": "Planifica mis cenas de esta semana y haz una lista de compras con todo lo que necesito comprar. Mi despensa está vacía."
     },
     "suggestedPrompts": [
       "Esto es lo que hay en mi refrigerador:\n- pechuga de pollo\n- arroz\n- brócoli\n- salsa de soya\n\nAgrégalo a mi despensa, sugiere recetas que pueda preparar y dime qué puedo cocinar.",

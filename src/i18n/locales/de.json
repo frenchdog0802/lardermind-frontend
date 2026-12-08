@@ -229,6 +229,8 @@
     "itemNamePlaceholder": "Artikelnamen suchen oder hinzufügen",
     "empty": "Keine Artikel gefunden",
     "emptyAskAi": "KI mit eingefügter Liste fragen",
+    "emptyPlanHint": "Noch keine Zutaten? Wir planen und erstellen deine Einkaufsliste.",
+    "emptyPlanAi": "Mahlzeiten & Einkaufsliste planen",
     "quantity": "Menge",
     "unit": "Einheit",
     "expiry": "Haltbar bis",
@@ -353,7 +355,8 @@
       "recipes": "Erstelle ein einfaches Rezept für unter der Woche mit Hähnchenbrust, Reis und Brokkoli",
       "calendar": "Plane die Abendessen für den Rest dieser Woche",
       "cook": "Was kann ich mit dem kochen, was ich habe?",
-      "pasteList": "Das ist in meinem Kühlschrank:\n- Hähnchenbrust\n- Reis\n- Brokkoli\n- Sojasauce\n\nFüge das zu meinem Vorrat hinzu, schlage Rezepte vor, die ich machen kann, und sag mir dann, was ich kochen kann."
+      "pasteList": "Das ist in meinem Kühlschrank:\n- Hähnchenbrust\n- Reis\n- Brokkoli\n- Sojasauce\n\nFüge das zu meinem Vorrat hinzu, schlage Rezepte vor, die ich machen kann, und sag mir dann, was ich kochen kann.",
+      "planNoPantry": "Plane meine Abendessen für diese Woche und erstelle eine Einkaufsliste mit allem, was ich kaufen muss. Mein Vorrat ist leer."
     },
     "suggestedPrompts": [
       "Das ist in meinem Kühlschrank:\n- Hähnchenbrust\n- Reis\n- Brokkoli\n- Sojasauce\n\nFüge das zu meinem Vorrat hinzu, schlage Rezepte vor, die ich machen kann, und sag mir dann, was ich kochen kann.",

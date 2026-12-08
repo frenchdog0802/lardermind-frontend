@@ -229,6 +229,8 @@
     "itemNamePlaceholder": "Rechercher ou ajouter un nom d’article",
     "empty": "Aucun article trouvé",
     "emptyAskAi": "Demander à l’IA avec une liste collée",
+    "emptyPlanHint": "Pas encore d'ingrédients ? Nous planifions et créons votre liste de courses.",
+    "emptyPlanAi": "Planifier mes repas et ma liste de courses",
     "quantity": "Quantité",
     "unit": "Unité",
     "expiry": "Péremption",
@@ -353,7 +355,8 @@
       "recipes": "Crée une recette simple pour un soir de semaine avec du poulet, du riz et du brocoli",
       "calendar": "Planifie les dîners pour le reste de la semaine",
       "cook": "Que puis-je cuisiner avec ce que j’ai ?",
-      "pasteList": "Voici ce qu’il y a dans mon frigo :\n- blanc de poulet\n- riz\n- brocoli\n- sauce soja\n\nAjoute-les à mon garde-manger, propose-moi des recettes réalisables, puis dis-moi ce que je peux cuisiner."
+      "pasteList": "Voici ce qu’il y a dans mon frigo :\n- blanc de poulet\n- riz\n- brocoli\n- sauce soja\n\nAjoute-les à mon garde-manger, propose-moi des recettes réalisables, puis dis-moi ce que je peux cuisiner.",
+      "planNoPantry": "Planifie mes dîners de la semaine et fais une liste de courses de tout ce que je dois acheter. Mon garde-manger est vide."
     },
     "suggestedPrompts": [
       "Voici ce qu’il y a dans mon frigo :\n- blanc de poulet\n- riz\n- brocoli\n- sauce soja\n\nAjoute-les à mon garde-manger, propose-moi des recettes réalisables, puis dis-moi ce que je peux cuisiner.",
