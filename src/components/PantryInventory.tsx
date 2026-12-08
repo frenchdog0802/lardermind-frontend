@@ -41,7 +41,7 @@ import {
 interface PantryInventoryProps {
     onBack: () => void;
     onOpenMenu?: () => void;
-    onAskAi?: (prompt: string) => void;
+    onAskAi?: (prompt: string, opts?: { autoSend?: boolean }) => void;
 }
 
 interface PantryRowProps {
@@ -699,7 +699,7 @@ export function PantryInventory({ onBack: _onBack, onOpenMenu, onAskAi }: Pantry
                                     <p className="text-muted text-sm mt-1">{t('pantry.emptyPlanHint')}</p>
                                     <button
                                         type="button"
-                                        onClick={() => onAskAi(t('ai.emptyPrompts.planNoPantry'))}
+                                        onClick={() => onAskAi(t('ai.emptyPrompts.planNoPantry'), { autoSend: true })}
                                         className="mt-4 block mx-auto rounded-full bg-herb px-4 py-2 text-sm font-semibold text-white hover:bg-herb-deep transition-colors"
                                     >
                                         {t('pantry.emptyPlanAi')}
