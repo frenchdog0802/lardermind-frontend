@@ -129,3 +129,13 @@ describe('web chat session reuse', () => {
     assert.match(guest, /onSession:\s*\(sid\)\s*=>\s*setSessionId\(/);
   });
 });
+
+describe('web chat SSE reset event', () => {
+  it('routes the optional reset event to onReset and forwards it through the wrapper', () => {
+    const src = readFileSync(join(root, 'src/api/chat.ts'), 'utf8');
+    assert.match(src, /eventName === 'reset'[\s\S]{0,80}handlers\.onReset\?\.\(\)/);
+    assert.match(src, /onReset:\s*handlers\.onReset/);
+    const ui = readFileSync(join(root, 'src/components/AICookingAssistant.tsx'), 'utf8');
+    assert.match(ui, /onReset:\s*\(\)\s*=>/);
+  });
+});

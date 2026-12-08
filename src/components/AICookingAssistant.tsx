@@ -606,8 +606,32 @@ export function AICookingAssistant({
     setIsTyping(true);
     let settled = false;
 
+    // Deltas arrive many times per frame: buffer and flush once per animation frame.
+    let tokenBuffer = '';
+    let flushHandle: number | null = null;
+    const cancelFlush = () => {
+      if (flushHandle !== null) {
+        cancelAnimationFrame(flushHandle);
+        flushHandle = null;
+      }
+    };
+    const flushTokens = () => {
+      cancelFlush();
+      const chunk = tokenBuffer;
+      if (!chunk) return;
+      tokenBuffer = '';
+      setMessages(prev => prev.map(message =>
+        message.id === assistantId
+          ? { ...message, content: message.content + chunk, statusText: undefined }
+          : message
+      ));
+    };
+
     const settleStreaming = (updater: (message: Message) => Message) => {
       settled = true;
+      // Final content replaces whatever was streamed; drop unflushed text.
+      cancelFlush();
+      tokenBuffer = '';
       setMessages(prev => prev.map(message =>
         message.id === assistantId ? updater(message) : message
       ));
@@ -618,13 +642,19 @@ export function AICookingAssistant({
         { message: userInput, sessionId: activeSessionId ?? undefined },
         {
           onToken: (token) => {
+            tokenBuffer += token;
+            if (flushHandle === null) flushHandle = requestAnimationFrame(flushTokens);
+          },
+          onReset: () => {
+            // Text so far (e.g. "Let me check...") is not part of the final reply.
+            cancelFlush();
+            tokenBuffer = '';
             setMessages(prev => prev.map(message =>
-              message.id === assistantId
-                ? { ...message, content: message.content + token, statusText: undefined }
-                : message
+              message.id === assistantId ? { ...message, content: '' } : message
             ));
           },
           onStatus: (status) => {
+            flushTokens();
             setMessages(prev => prev.map(message =>
               message.id === assistantId
                 ? { ...message, statusText: status.message }
@@ -762,6 +792,8 @@ export function AICookingAssistant({
     } finally {
       setIsTyping(false);
       if (!settled) {
+        // Keep whatever text already streamed, then stop the caret.
+        flushTokens();
         setMessages(prev => prev.map(message =>
           message.id === assistantId
             ? { ...message, streaming: false }

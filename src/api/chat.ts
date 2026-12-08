@@ -99,6 +99,8 @@ export interface HistoryPendingInterrupt {
 
 export interface StreamSendHandlers {
     onToken: (token: string) => void;
+    /** Streamed text so far is not part of the final reply (text before tool calls); clear it. */
+    onReset?: () => void;
     onDone: (response: ChatResponse) => void;
     onError: (message: string) => void;
     onStatus?: (status: { tool?: string; message: string }) => void;
@@ -168,6 +170,11 @@ function parseSseEvent(block: string, handlers: StreamSendHandlers) {
 
     if (eventName === 'token') {
         handlers.onToken(decodeSseData(data));
+        return;
+    }
+
+    if (eventName === 'reset') {
+        handlers.onReset?.();
         return;
     }
 
@@ -252,6 +259,7 @@ async function consumeSseStream(
 
     const wrappedHandlers: StreamSendHandlers = {
         onToken: handlers.onToken,
+        onReset: handlers.onReset,
         onStatus: handlers.onStatus,
         onSessionTitle: handlers.onSessionTitle,
         onSession: handlers.onSession,
