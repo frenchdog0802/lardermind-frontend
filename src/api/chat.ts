@@ -99,7 +99,7 @@ export interface HistoryPendingInterrupt {
 
 export interface StreamSendHandlers {
     onToken: (token: string) => void;
-    /** Streamed text so far is not part of the final reply (text before tool calls); clear it. */
+    /** Legacy event (no longer sent by the server). Streamed text is never discarded, so clients should not clear content. */
     onReset?: () => void;
     onDone: (response: ChatResponse) => void;
     onError: (message: string) => void;

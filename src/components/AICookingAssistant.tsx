@@ -14,6 +14,7 @@ import { splitInstructionSteps } from '../utils/recipeSteps';
 import { ShoppingCartIcon, ChevronRightIcon, XIcon, PlusCircleIcon } from 'lucide-react';
 import { usePantry } from '../contexts/pantryContext';
 import { chatSessionsStore } from '../utils/chatSessionsStore';
+import { mergeStreamedFinal } from '../api/streamMerge';
 import { chatApi, ChatResponse, HistoryMessage, PendingToolSummary } from '../api/chat';
 import { classifyChatResume, readInterruptId } from '../api/resumeOutcome';
 import { mealPlanApi } from '../api/mealPlan';
@@ -199,6 +200,8 @@ export function AICookingAssistant({
   const [addingToMenuRecipeId, setAddingToMenuRecipeId] = useState<string | null>(null);
   const sessions = useSyncExternalStore(chatSessionsStore.subscribe, chatSessionsStore.getSnapshot);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
+  // True while an SSE reply is streaming; history reloads must not overwrite it.
+  const streamingRef = useRef(false);
   const [isBootstrapping, setIsBootstrapping] = useState(true);
   const [pendingApproval, setPendingApproval] = useState<{
     sessionId: string;
@@ -310,6 +313,9 @@ export function AICookingAssistant({
 
   const loadHistoryForSession = async (sessionId: string) => {
     const response = await chatApi.getHistory(sessionId);
+    // A reply is streaming right now (user sent during bootstrap): history may not hold it
+    // yet, so replacing the list would wipe the text being typed.
+    if (streamingRef.current) return;
     if (!response.success || !response.data) {
       setMessages([]);
       setPendingApproval(null);
@@ -604,6 +610,7 @@ export function AICookingAssistant({
 
     setMessages(prev => [...prev, streamingMessage]);
     setIsTyping(true);
+    streamingRef.current = true;
     let settled = false;
 
     // Deltas arrive many times per frame: buffer and flush once per animation frame.
@@ -627,13 +634,15 @@ export function AICookingAssistant({
       ));
     };
 
-    const settleStreaming = (updater: (message: Message) => Message) => {
+    const settleStreaming = (updater: (message: Message, streamed: string) => Message) => {
       settled = true;
-      // Final content replaces whatever was streamed; drop unflushed text.
+      // Streamed text (flushed + still buffered) is never dropped: the updater merges it
+      // with the authoritative final text via mergeStreamedFinal.
       cancelFlush();
+      const pendingChunk = tokenBuffer;
       tokenBuffer = '';
       setMessages(prev => prev.map(message =>
-        message.id === assistantId ? updater(message) : message
+        message.id === assistantId ? updater(message, message.content + pendingChunk) : message
       ));
     };
 
@@ -646,11 +655,10 @@ export function AICookingAssistant({
             if (flushHandle === null) flushHandle = requestAnimationFrame(flushTokens);
           },
           onReset: () => {
-            // Text so far (e.g. "Let me check...") is not part of the final reply.
-            cancelFlush();
-            tokenBuffer = '';
+            // Legacy event: streamed text is never cleared. Only the tool status goes.
+            flushTokens();
             setMessages(prev => prev.map(message =>
-              message.id === assistantId ? { ...message, content: '' } : message
+              message.id === assistantId ? { ...message, statusText: undefined } : message
             ));
           },
           onStatus: (status) => {
@@ -672,10 +680,13 @@ export function AICookingAssistant({
               pendingTools: tools,
               interruptId: readInterruptId(response.data),
             });
-            settleStreaming((message) => ({
+            settleStreaming((message, streamed) => ({
               ...message,
               type: 'interrupt',
-              content: response.message || 'Approval required before applying changes.',
+              content: mergeStreamedFinal(
+                streamed,
+                response.message || 'Approval required before applying changes.',
+              ),
               streaming: false,
               statusText: undefined,
             }));
@@ -696,10 +707,13 @@ export function AICookingAssistant({
                 pendingTools: tools,
                 interruptId: readInterruptId(response.data),
               });
-              settleStreaming((message) => ({
+              settleStreaming((message, streamed) => ({
                 ...message,
                 type: 'interrupt',
-                content: response.message || 'Approval required before applying changes.',
+                content: mergeStreamedFinal(
+                  streamed,
+                  response.message || 'Approval required before applying changes.',
+                ),
                 streaming: false,
                 statusText: undefined,
               }));
@@ -708,8 +722,9 @@ export function AICookingAssistant({
               return;
             }
             const finalized = mapResponseToMessage(response);
-            settleStreaming((message) => ({
+            settleStreaming((message, streamed) => ({
               ...finalized,
+              content: mergeStreamedFinal(streamed, finalized.content),
               id: assistantId,
               timestamp: message.timestamp,
               streaming: false,
@@ -726,10 +741,10 @@ export function AICookingAssistant({
               ? t('ai.quotaUpsellFree')
               : message ||
                 "I'm sorry, I'm having trouble connecting to my cooking brain right now. Please try again in a moment.";
-            settleStreaming((entry) => ({
+            settleStreaming((entry, streamed) => ({
               ...entry,
               type: quota ? 'quota_upsell' : 'error',
-              content: errorText,
+              content: mergeStreamedFinal(streamed, errorText),
               streaming: false,
               statusText: undefined,
             }));
@@ -782,15 +797,19 @@ export function AICookingAssistant({
     } catch (error) {
       console.error('Chat stream error:', error);
       if (!settled) {
-        settleStreaming((message) => ({
+        settleStreaming((message, streamed) => ({
           ...message,
           type: 'error',
-          content: "I'm sorry, I'm having trouble connecting to my cooking brain right now. Please try again in a moment.",
+          content: mergeStreamedFinal(
+            streamed,
+            "I'm sorry, I'm having trouble connecting to my cooking brain right now. Please try again in a moment.",
+          ),
           streaming: false,
         }));
       }
     } finally {
       setIsTyping(false);
+      streamingRef.current = false;
       if (!settled) {
         // Keep whatever text already streamed, then stop the caret.
         flushTokens();

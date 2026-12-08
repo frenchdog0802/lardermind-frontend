@@ -1,3 +1,4 @@
+import { mergeStreamedFinal } from '../api/streamMerge';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshCwIcon, SendIcon } from 'lucide-react';
@@ -257,9 +258,10 @@ export function GuestChatBox({
                 m.id === assistantId
                   ? {
                       ...m,
-                      content:
-                        response.message ||
-                        'Approval required before applying changes.',
+                      content: mergeStreamedFinal(
+                        m.content,
+                        response.message || 'Approval required before applying changes.',
+                      ),
                       type: 'interrupt',
                     }
                   : m,
@@ -284,7 +286,7 @@ export function GuestChatBox({
                 m.id === assistantId
                   ? {
                       ...m,
-                      content: response.message || m.content,
+                      content: mergeStreamedFinal(m.content, response.message || m.content),
                       type: response.type,
                     }
                   : m,
