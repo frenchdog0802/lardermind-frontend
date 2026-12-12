@@ -172,7 +172,7 @@
     "addRecipe": "Add Recipe",
     "addMeal": "Add meal",
     "planWeek": "Plan my week",
-    "planWeekPrompt": "Plan my dinners for this week using what I already have in my pantry. Create any recipes you need, schedule them on my calendar, then add only the ingredients I am missing to my shopping list.",
+    "planWeekPrompt": "Plan 7 dinners, one per day for the next 7 days starting today ({{date}}), save each dish as a recipe, put them on my calendar, and add what I'm missing to my shopping list.",
     "calendarView": "Calendar",
     "listView": "List",
     "didYouCook": "Did you cook {{name}}?",
@@ -353,15 +353,15 @@
       "pantry": "Add chicken, rice, and broccoli to my pantry",
       "shopping": "Add milk, eggs, and bread to my shopping list",
       "recipes": "Create a simple weeknight recipe from chicken, rice, and broccoli",
-      "calendar": "Plan dinners for the rest of this week",
+      "calendar": "Plan 7 dinners, one per day for the next 7 days starting today ({{date}}), save each dish as a recipe, put them on my calendar, and add what I'm missing to my shopping list.",
       "cook": "What can I cook with what I have?",
-      "pasteList": "Here’s what’s in my fridge:\n- chicken breast\n- rice\n- broccoli\n- soy sauce\n\nAdd these to my pantry, suggest recipes I can make, then tell me what I can cook.",
-      "planNoPantry": "Plan my dinners for this week, and make a shopping list of everything I need to buy. My pantry is empty."
+      "pasteList": "Here’s what’s in my fridge:\n- chicken breast\n- rice\n- broccoli\n- soy sauce\n\nAdd these to my pantry, suggest recipes I can make, then tell me what I can cook.",
+      "planNoPantry": "Plan 7 dinners, one per day for the next 7 days starting today ({{date}}), save each dish as a recipe, put them on my calendar, and add what I'm missing to my shopping list. My pantry is empty."
     },
     "suggestedPrompts": [
       "Here’s what’s in my fridge:\n- chicken breast\n- rice\n- broccoli\n- soy sauce\n\nAdd these to my pantry, suggest recipes I can make, then tell me what I can cook.",
       "What can I cook with what I have?",
-      "Plan dinners for the rest of this week",
+      "Plan 7 dinners, one per day for the next 7 days starting today ({{date}}), save each dish as a recipe, put them on my calendar, and add what I'm missing to my shopping list.",
       "Create a simple weeknight recipe from chicken, rice, and broccoli"
     ],
     "suggestedPromptCards": [
@@ -375,7 +375,7 @@
       },
       {
         "title": "Plan this week’s dinners",
-        "prompt": "Plan dinners for the rest of this week"
+        "prompt": "Plan 7 dinners, one per day for the next 7 days starting today ({{date}}), save each dish as a recipe, put them on my calendar, and add what I'm missing to my shopping list."
       },
       {
         "title": "Create a recipe",
@@ -414,6 +414,17 @@
     "approvalResolved": "That approval was handled.",
     "shoppingNothingToAdd": "Nothing to add: your pantry and shopping list already cover this plan.",
     "pantryAddedItems": "Added {{count}} item(s) to pantry",
+    "multiAction": {
+      "completed": "Completed {{count}} action(s)",
+      "mealsScheduled": "{{count}} meals scheduled",
+      "itemsAdded": "{{count}} items added to Shopping list",
+      "recipeCreated": "Recipe created: {{name}}",
+      "recipeCreatedGeneric": "Recipe created",
+      "recipeUpdated": "Recipe updated: {{name}}",
+      "recipeUpdatedGeneric": "Recipe updated",
+      "pantryUpdated": "Pantry updated",
+      "generic": "Action completed"
+    },
     "pantryUpdatedItems": "Updated {{count}} item(s) in pantry",
     "pantryRemovedItems": "Removed {{count}} item(s) from pantry",
     "approveTitle": "Approve these changes?",

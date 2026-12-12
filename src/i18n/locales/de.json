@@ -172,7 +172,7 @@
     "addRecipe": "Rezept hinzufügen",
     "addMeal": "Mahlzeit hinzufügen",
     "planWeek": "Meine Woche planen",
-    "planWeekPrompt": "Plane meine Abendessen für diese Woche mit dem, was ich schon in meinem Vorrat habe. Erstelle die nötigen Rezepte, trag sie in meinen Kalender ein und setz nur die Zutaten, die mir fehlen, auf meine Einkaufsliste.",
+    "planWeekPrompt": "Plane 7 Abendessen, eines pro Tag für die nächsten 7 Tage ab heute ({{date}}), speichere jedes Gericht als Rezept, trag sie in meinen Kalender ein und setz, was mir fehlt, auf meine Einkaufsliste.",
     "calendarView": "Kalender",
     "listView": "Liste",
     "didYouCook": "Hast du {{name}} gekocht?",
@@ -353,15 +353,15 @@
       "pantry": "Füge Hähnchenbrust, Reis und Brokkoli zu meinem Vorrat hinzu",
       "shopping": "Setz Milch, Eier und Brot auf meine Einkaufsliste",
       "recipes": "Erstelle ein einfaches Rezept für unter der Woche mit Hähnchenbrust, Reis und Brokkoli",
-      "calendar": "Plane die Abendessen für den Rest dieser Woche",
+      "calendar": "Plane 7 Abendessen, eines pro Tag für die nächsten 7 Tage ab heute ({{date}}), speichere jedes Gericht als Rezept, trag sie in meinen Kalender ein und setz, was mir fehlt, auf meine Einkaufsliste.",
       "cook": "Was kann ich mit dem kochen, was ich habe?",
-      "pasteList": "Das ist in meinem Kühlschrank:\n- Hähnchenbrust\n- Reis\n- Brokkoli\n- Sojasauce\n\nFüge das zu meinem Vorrat hinzu, schlage Rezepte vor, die ich machen kann, und sag mir dann, was ich kochen kann.",
-      "planNoPantry": "Plane meine Abendessen für diese Woche und erstelle eine Einkaufsliste mit allem, was ich kaufen muss. Mein Vorrat ist leer."
+      "pasteList": "Das ist in meinem Kühlschrank:\n- Hähnchenbrust\n- Reis\n- Brokkoli\n- Sojasauce\n\nFüge das zu meinem Vorrat hinzu, schlage Rezepte vor, die ich machen kann, und sag mir dann, was ich kochen kann.",
+      "planNoPantry": "Plane 7 Abendessen, eines pro Tag für die nächsten 7 Tage ab heute ({{date}}), speichere jedes Gericht als Rezept, trag sie in meinen Kalender ein und setz, was mir fehlt, auf meine Einkaufsliste. Mein Vorrat ist leer."
     },
     "suggestedPrompts": [
       "Das ist in meinem Kühlschrank:\n- Hähnchenbrust\n- Reis\n- Brokkoli\n- Sojasauce\n\nFüge das zu meinem Vorrat hinzu, schlage Rezepte vor, die ich machen kann, und sag mir dann, was ich kochen kann.",
       "Was kann ich mit dem kochen, was ich habe?",
-      "Plane die Abendessen für den Rest dieser Woche",
+      "Plane 7 Abendessen, eines pro Tag für die nächsten 7 Tage ab heute ({{date}}), speichere jedes Gericht als Rezept, trag sie in meinen Kalender ein und setz, was mir fehlt, auf meine Einkaufsliste.",
       "Erstelle ein einfaches Rezept für unter der Woche mit Hähnchenbrust, Reis und Brokkoli"
     ],
     "suggestedPromptCards": [
@@ -375,7 +375,7 @@
       },
       {
         "title": "Abendessen der Woche planen",
-        "prompt": "Plane die Abendessen für den Rest dieser Woche"
+        "prompt": "Plane 7 Abendessen, eines pro Tag für die nächsten 7 Tage ab heute ({{date}}), speichere jedes Gericht als Rezept, trag sie in meinen Kalender ein und setz, was mir fehlt, auf meine Einkaufsliste."
       },
       {
         "title": "Rezept erstellen",
@@ -414,6 +414,17 @@
     "approvalResolved": "Diese Genehmigung wurde bereits bearbeitet.",
     "shoppingNothingToAdd": "Nichts hinzuzufügen: Dein Vorrat und deine Einkaufsliste decken diesen Plan schon ab.",
     "pantryAddedItems": "{{count}} Artikel zum Vorrat hinzugefügt",
+    "multiAction": {
+      "completed": "{{count}} Aktion(en) abgeschlossen",
+      "mealsScheduled": "{{count}} Mahlzeit(en) eingeplant",
+      "itemsAdded": "{{count}} Artikel zur Einkaufsliste hinzugefügt",
+      "recipeCreated": "Rezept erstellt: {{name}}",
+      "recipeCreatedGeneric": "Rezept erstellt",
+      "recipeUpdated": "Rezept aktualisiert: {{name}}",
+      "recipeUpdatedGeneric": "Rezept aktualisiert",
+      "pantryUpdated": "Vorrat aktualisiert",
+      "generic": "Aktion abgeschlossen"
+    },
     "pantryUpdatedItems": "{{count}} Artikel im Vorrat aktualisiert",
     "pantryRemovedItems": "{{count}} Artikel aus dem Vorrat entfernt",
     "approveTitle": "Diese Änderungen genehmigen?",

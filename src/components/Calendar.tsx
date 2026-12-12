@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { splitInstructionSteps } from '../utils/recipeSteps';
 import { useTranslation } from 'react-i18next';
+import { planPromptDate } from '../utils/planPrompt';
 import { ChevronLeftIcon, ChevronRightIcon, CheckIcon, PackageIcon, ImageIcon, PlusIcon, TrashIcon, XIcon, AlertCircleIcon, SearchIcon, ChevronDownIcon, CalendarIcon, ListIcon, MoreHorizontalIcon, ChevronUpIcon, ShoppingCartIcon } from 'lucide-react';
 import { usePantry, normalizeRecipe } from '../contexts/pantryContext';
 import { mealPlanApi } from '../api/mealPlan';
@@ -635,7 +636,7 @@ export function Calendar({
           {onAskAi ? (
             <button
               type="button"
-              onClick={() => onAskAi(t('calendar.planWeekPrompt'), { autoSend: true })}
+              onClick={() => onAskAi(t('calendar.planWeekPrompt', { date: planPromptDate() }), { autoSend: true })}
               className="h-10 px-3 inline-flex items-center rounded-full text-sm font-medium text-herb-deep bg-sage/50 hover:bg-sage transition-colors"
             >
               {t('calendar.planWeek')}

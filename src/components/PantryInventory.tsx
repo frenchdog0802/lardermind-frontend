@@ -8,6 +8,7 @@ import {
   type ChangeEvent,
 } from 'react';
 import { useTranslation } from 'react-i18next';
+import { planPromptDate } from '../utils/planPrompt';
 import {
   PlusIcon,
   MinusIcon,
@@ -699,7 +700,7 @@ export function PantryInventory({ onBack: _onBack, onOpenMenu, onAskAi }: Pantry
                                     <p className="text-muted text-sm mt-1">{t('pantry.emptyPlanHint')}</p>
                                     <button
                                         type="button"
-                                        onClick={() => onAskAi(t('ai.emptyPrompts.planNoPantry'), { autoSend: true })}
+                                        onClick={() => onAskAi(t('ai.emptyPrompts.planNoPantry', { date: planPromptDate() }), { autoSend: true })}
                                         className="mt-4 block mx-auto rounded-full bg-herb px-4 py-2 text-sm font-semibold text-white hover:bg-herb-deep transition-colors"
                                     >
                                         {t('pantry.emptyPlanAi')}

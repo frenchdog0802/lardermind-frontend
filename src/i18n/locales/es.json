@@ -172,7 +172,7 @@
     "addRecipe": "Agregar receta",
     "addMeal": "Agregar comida",
     "planWeek": "Planificar mi semana",
-    "planWeekPrompt": "Planifica mis cenas de esta semana con lo que ya tengo en mi despensa. Crea las recetas que necesites, prográmalas en mi calendario y luego agrega a mi lista de compras solo los ingredientes que me faltan.",
+    "planWeekPrompt": "Planifica 7 cenas, una por día durante los próximos 7 días a partir de hoy ({{date}}), guarda cada plato como receta, ponlas en mi calendario y agrega lo que me falta a mi lista de compras.",
     "calendarView": "Calendario",
     "listView": "Lista",
     "didYouCook": "¿Cocinaste {{name}}?",
@@ -353,15 +353,15 @@
       "pantry": "Agrega pollo, arroz y brócoli a mi despensa",
       "shopping": "Agrega leche, huevos y pan a mi lista de compras",
       "recipes": "Crea una receta sencilla para entre semana con pollo, arroz y brócoli",
-      "calendar": "Planifica las cenas del resto de esta semana",
+      "calendar": "Planifica 7 cenas, una por día durante los próximos 7 días a partir de hoy ({{date}}), guarda cada plato como receta, ponlas en mi calendario y agrega lo que me falta a mi lista de compras.",
       "cook": "¿Qué puedo cocinar con lo que tengo?",
-      "pasteList": "Esto es lo que hay en mi refrigerador:\n- pechuga de pollo\n- arroz\n- brócoli\n- salsa de soya\n\nAgrégalo a mi despensa, sugiere recetas que pueda preparar y dime qué puedo cocinar.",
-      "planNoPantry": "Planifica mis cenas de esta semana y haz una lista de compras con todo lo que necesito comprar. Mi despensa está vacía."
+      "pasteList": "Esto es lo que hay en mi refrigerador:\n- pechuga de pollo\n- arroz\n- brócoli\n- salsa de soya\n\nAgrégalo a mi despensa, sugiere recetas que pueda preparar y dime qué puedo cocinar.",
+      "planNoPantry": "Planifica 7 cenas, una por día durante los próximos 7 días a partir de hoy ({{date}}), guarda cada plato como receta, ponlas en mi calendario y agrega lo que me falta a mi lista de compras. Mi despensa está vacía."
     },
     "suggestedPrompts": [
       "Esto es lo que hay en mi refrigerador:\n- pechuga de pollo\n- arroz\n- brócoli\n- salsa de soya\n\nAgrégalo a mi despensa, sugiere recetas que pueda preparar y dime qué puedo cocinar.",
       "¿Qué puedo cocinar con lo que tengo?",
-      "Planifica las cenas del resto de esta semana",
+      "Planifica 7 cenas, una por día durante los próximos 7 días a partir de hoy ({{date}}), guarda cada plato como receta, ponlas en mi calendario y agrega lo que me falta a mi lista de compras.",
       "Crea una receta sencilla para entre semana con pollo, arroz y brócoli"
     ],
     "suggestedPromptCards": [
@@ -375,7 +375,7 @@
       },
       {
         "title": "Planificar las cenas de la semana",
-        "prompt": "Planifica las cenas del resto de esta semana"
+        "prompt": "Planifica 7 cenas, una por día durante los próximos 7 días a partir de hoy ({{date}}), guarda cada plato como receta, ponlas en mi calendario y agrega lo que me falta a mi lista de compras."
       },
       {
         "title": "Crear una receta",
@@ -414,6 +414,17 @@
     "approvalResolved": "Esa aprobación ya se resolvió.",
     "shoppingNothingToAdd": "No hay nada que agregar: tu despensa y tu lista de compras ya cubren este plan.",
     "pantryAddedItems": "Se agregaron {{count}} artículo(s) a la despensa",
+    "multiAction": {
+      "completed": "Se completaron {{count}} acción(es)",
+      "mealsScheduled": "{{count}} comida(s) programada(s)",
+      "itemsAdded": "{{count}} artículo(s) agregado(s) a la lista de compras",
+      "recipeCreated": "Receta creada: {{name}}",
+      "recipeCreatedGeneric": "Receta creada",
+      "recipeUpdated": "Receta actualizada: {{name}}",
+      "recipeUpdatedGeneric": "Receta actualizada",
+      "pantryUpdated": "Despensa actualizada",
+      "generic": "Acción completada"
+    },
     "pantryUpdatedItems": "Se actualizaron {{count}} artículo(s) en la despensa",
     "pantryRemovedItems": "Se quitaron {{count}} artículo(s) de la despensa",
     "approveTitle": "¿Aprobar estos cambios?",

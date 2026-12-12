@@ -47,6 +47,8 @@ import {
   resolveChatHeaderIsNewChat,
 } from '../utils/chatBootstrapGate';
 import { isQuotaExceededMessage } from '../utils/quotaExceeded';
+import { describeAction, multiActionCount, type MultiActionEntry } from '../utils/multiAction';
+import { planPromptDate } from '../utils/planPrompt';
 import { parseTypedApprovalReply } from '../utils/approvalReply';
 import { approvalToolTitleKey, isRecipeScheduledOn, localYmd } from '../utils/approvalTitle';
 import { needsFallbackApprovalCard, settleStaleInterrupts } from '../utils/interruptMessages';
@@ -222,7 +224,7 @@ export function AICookingAssistant({
   const attachInputRef = useRef<HTMLInputElement>(null);
 
   const suggestedPromptCards = useMemo(() => {
-    const raw = t('ai.suggestedPromptCards', { returnObjects: true });
+    const raw = t('ai.suggestedPromptCards', { returnObjects: true, date: planPromptDate() });
     if (!Array.isArray(raw)) return [] as SuggestedPromptCard[];
     return (raw as SuggestedPromptCard[]).filter(
       (card) =>
@@ -1166,7 +1168,15 @@ export function AICookingAssistant({
           <div className="w-full max-w-3xl mx-auto my-auto">
             <ChatEmptyState
               suggestedPromptCards={suggestedPromptCards}
-              onSelectPrompt={setInputValue}
+              onSelectPrompt={(prompt) => {
+                // The 7-day plan chip sends right away (like the Pantry one); other chips only prefill.
+                const planPrompt = t('ai.emptyPrompts.calendar', { date: planPromptDate() });
+                if (prompt === planPrompt && !isTyping && !resumeInFlight && !pendingApproval) {
+                  sendPromptRef.current(prompt);
+                } else {
+                  setInputValue(prompt);
+                }
+              }}
               onViewPantry={onViewPantry}
               onViewShoppingList={onViewShoppingList}
               onSnapFridge={handleAttachPantryImage}
@@ -1437,12 +1447,13 @@ export function AICookingAssistant({
                     {message.type === 'multi_action' && message.cardData && (
                       <div className="mt-3 bg-surface border border-line rounded-xl p-4">
                         <p className="font-medium text-ink">
-                          Completed {message.cardData.actionCount ?? 0} action(s)
+                          {t('ai.multiAction.completed', { count: multiActionCount(message.cardData) })}
                         </p>
                         <ul className="mt-2 text-sm text-muted space-y-1">
-                          {(message.cardData.actions ?? []).map((action, index) => (
-                            <li key={index}>{String(action.message ?? action.tool ?? 'Action')}</li>
-                          ))}
+                          {(message.cardData.actions ?? []).map((action, index) => {
+                            const label = describeAction(action as MultiActionEntry);
+                            return <li key={index}>{t(label.key, label.params)}</li>;
+                          })}
                         </ul>
                       </div>
                     )}

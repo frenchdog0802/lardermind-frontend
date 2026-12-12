@@ -172,7 +172,7 @@
     "addRecipe": "Ajouter une recette",
     "addMeal": "Ajouter un repas",
     "planWeek": "Planifier ma semaine",
-    "planWeekPrompt": "Planifie mes dîners de cette semaine avec ce que j’ai déjà dans mon garde-manger. Crée les recettes nécessaires, programme-les dans mon calendrier, puis ajoute à ma liste de courses uniquement les ingrédients qui me manquent.",
+    "planWeekPrompt": "Planifie 7 dîners, un par jour pour les 7 prochains jours à partir d’aujourd’hui ({{date}}), enregistre chaque plat comme recette, ajoute-les à mon calendrier et ajoute ce qui me manque à ma liste de courses.",
     "calendarView": "Calendrier",
     "listView": "Liste",
     "didYouCook": "Tu as cuisiné {{name}} ?",
@@ -353,15 +353,15 @@
       "pantry": "Ajoute du poulet, du riz et du brocoli à mon garde-manger",
       "shopping": "Ajoute du lait, des œufs et du pain à ma liste de courses",
       "recipes": "Crée une recette simple pour un soir de semaine avec du poulet, du riz et du brocoli",
-      "calendar": "Planifie les dîners pour le reste de la semaine",
+      "calendar": "Planifie 7 dîners, un par jour pour les 7 prochains jours à partir d’aujourd’hui ({{date}}), enregistre chaque plat comme recette, ajoute-les à mon calendrier et ajoute ce qui me manque à ma liste de courses.",
       "cook": "Que puis-je cuisiner avec ce que j’ai ?",
-      "pasteList": "Voici ce qu’il y a dans mon frigo :\n- blanc de poulet\n- riz\n- brocoli\n- sauce soja\n\nAjoute-les à mon garde-manger, propose-moi des recettes réalisables, puis dis-moi ce que je peux cuisiner.",
-      "planNoPantry": "Planifie mes dîners de la semaine et fais une liste de courses de tout ce que je dois acheter. Mon garde-manger est vide."
+      "pasteList": "Voici ce qu’il y a dans mon frigo :\n- blanc de poulet\n- riz\n- brocoli\n- sauce soja\n\nAjoute-les à mon garde-manger, propose-moi des recettes réalisables, puis dis-moi ce que je peux cuisiner.",
+      "planNoPantry": "Planifie 7 dîners, un par jour pour les 7 prochains jours à partir d’aujourd’hui ({{date}}), enregistre chaque plat comme recette, ajoute-les à mon calendrier et ajoute ce qui me manque à ma liste de courses. Mon garde-manger est vide."
     },
     "suggestedPrompts": [
       "Voici ce qu’il y a dans mon frigo :\n- blanc de poulet\n- riz\n- brocoli\n- sauce soja\n\nAjoute-les à mon garde-manger, propose-moi des recettes réalisables, puis dis-moi ce que je peux cuisiner.",
       "Que puis-je cuisiner avec ce que j’ai ?",
-      "Planifie les dîners pour le reste de la semaine",
+      "Planifie 7 dîners, un par jour pour les 7 prochains jours à partir d’aujourd’hui ({{date}}), enregistre chaque plat comme recette, ajoute-les à mon calendrier et ajoute ce qui me manque à ma liste de courses.",
       "Crée une recette simple pour un soir de semaine avec du poulet, du riz et du brocoli"
     ],
     "suggestedPromptCards": [
@@ -375,7 +375,7 @@
       },
       {
         "title": "Planifier les dîners de la semaine",
-        "prompt": "Planifie les dîners pour le reste de la semaine"
+        "prompt": "Planifie 7 dîners, un par jour pour les 7 prochains jours à partir d’aujourd’hui ({{date}}), enregistre chaque plat comme recette, ajoute-les à mon calendrier et ajoute ce qui me manque à ma liste de courses."
       },
       {
         "title": "Créer une recette",
@@ -414,6 +414,17 @@
     "approvalResolved": "Cette validation a déjà été traitée.",
     "shoppingNothingToAdd": "Rien à ajouter : ton garde-manger et ta liste de courses couvrent déjà ce plan.",
     "pantryAddedItems": "{{count}} article(s) ajouté(s) au garde-manger",
+    "multiAction": {
+      "completed": "{{count}} action(s) effectuée(s)",
+      "mealsScheduled": "{{count}} repas planifié(s)",
+      "itemsAdded": "{{count}} article(s) ajouté(s) à la liste de courses",
+      "recipeCreated": "Recette créée : {{name}}",
+      "recipeCreatedGeneric": "Recette créée",
+      "recipeUpdated": "Recette mise à jour : {{name}}",
+      "recipeUpdatedGeneric": "Recette mise à jour",
+      "pantryUpdated": "Garde-manger mis à jour",
+      "generic": "Action effectuée"
+    },
     "pantryUpdatedItems": "{{count}} article(s) mis à jour dans le garde-manger",
     "pantryRemovedItems": "{{count}} article(s) retiré(s) du garde-manger",
     "approveTitle": "Valider ces modifications ?",

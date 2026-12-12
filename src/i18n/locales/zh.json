@@ -172,7 +172,7 @@
     "addRecipe": "新增食譜",
     "addMeal": "新增餐點",
     "planWeek": "規劃我這週",
-    "planWeekPrompt": "請根據我庫存裡已有的食材，幫我規劃這週的晚餐。需要的食譜請直接建立、排進行事曆，最後只把我缺少的食材加入購物清單。",
+    "planWeekPrompt": "請規劃 7 天的晚餐，從今天（{{date}}）起未來 7 天每天一餐，把每道菜儲存為食譜、排進我的行事曆，並把我缺少的食材加入購物清單。",
     "calendarView": "月曆",
     "listView": "列表",
     "didYouCook": "你有做 {{name}} 嗎？",
@@ -350,15 +350,15 @@
       "pantry": "把雞胸肉、米和花椰菜加入冰箱",
       "shopping": "把牛奶、雞蛋和麵包加入購物清單",
       "recipes": "用雞胸肉、米和花椰菜建立一道簡單平日晚餐食譜",
-      "calendar": "幫我規劃這週剩下的晚餐",
+      "calendar": "請規劃 7 天的晚餐，從今天（{{date}}）起未來 7 天每天一餐，把每道菜儲存為食譜、排進我的行事曆，並把我缺少的食材加入購物清單。",
       "cook": "我現有的食材可以煮什麼？",
-      "pasteList": "我冰箱裡有：\n- 雞胸肉\n- 米\n- 花椰菜\n- 醬油\n\n請加入食材庫，建議可用食譜，再告訴我能煮什麼。",
-      "planNoPantry": "幫我規劃這週的晚餐，並列出所有需要購買的購物清單。我的食材庫是空的。"
+      "pasteList": "我冰箱裡有：\n- 雞胸肉\n- 米\n- 花椰菜\n- 醬油\n\n請加入食材庫，建議可用食譜，再告訴我能煮什麼。",
+      "planNoPantry": "請規劃 7 天的晚餐，從今天（{{date}}）起未來 7 天每天一餐，把每道菜儲存為食譜、排進我的行事曆，並把我缺少的食材加入購物清單。我的庫存是空的。"
     },
     "suggestedPrompts": [
       "我冰箱裡有：\n- 雞胸肉\n- 米\n- 花椰菜\n- 醬油\n\n請加入食材庫，建議可用食譜，再告訴我能煮什麼。",
       "我現有的食材可以煮什麼？",
-      "幫我規劃這週剩下的晚餐",
+      "請規劃 7 天的晚餐，從今天（{{date}}）起未來 7 天每天一餐，把每道菜儲存為食譜、排進我的行事曆，並把我缺少的食材加入購物清單。",
       "用雞胸肉、米和花椰菜建立一道簡單平日晚餐食譜"
     ],
     "suggestedPromptCards": [
@@ -372,7 +372,7 @@
       },
       {
         "title": "規劃本週晚餐",
-        "prompt": "幫我規劃這週剩下的晚餐"
+        "prompt": "請規劃 7 天的晚餐，從今天（{{date}}）起未來 7 天每天一餐，把每道菜儲存為食譜、排進我的行事曆，並把我缺少的食材加入購物清單。"
       },
       {
         "title": "建立食譜",
@@ -411,6 +411,17 @@
     "approvalResolved": "這項確認已處理完成。",
     "shoppingNothingToAdd": "沒有需要新增的項目：庫存與購物清單已涵蓋這份計畫。",
     "pantryAddedItems": "已將 {{count}} 項加入庫存",
+    "multiAction": {
+      "completed": "已完成 {{count}} 項操作",
+      "mealsScheduled": "已安排 {{count}} 餐",
+      "itemsAdded": "已將 {{count}} 項加入購物清單",
+      "recipeCreated": "已建立食譜：{{name}}",
+      "recipeCreatedGeneric": "已建立食譜",
+      "recipeUpdated": "已更新食譜：{{name}}",
+      "recipeUpdatedGeneric": "已更新食譜",
+      "pantryUpdated": "已更新庫存",
+      "generic": "已完成操作"
+    },
     "pantryUpdatedItems": "已更新庫存中的 {{count}} 項",
     "pantryRemovedItems": "已從庫存移除 {{count}} 項",
     "approveTitle": "要核准這些變更嗎？",
