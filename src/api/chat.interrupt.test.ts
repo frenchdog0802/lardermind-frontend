@@ -69,15 +69,10 @@ describe('web HITL pending must stay actionable', () => {
     );
   });
 
-  it('guest chat resolves typed yes/no via resume and never clears the card on send', () => {
+  it('guest chat never holds an approval card: interrupts become a sign-up CTA', () => {
     const src = readFileSync(join(root, 'src/components/GuestChatBox.tsx'), 'utf8');
-    assert.match(src, /parseTypedApprovalReply\(/);
-    assert.match(src, /await handleResume\(typed\)/);
-    assert.doesNotMatch(
-      src,
-      /setIsTyping\(true\);\s*setPendingApproval\(null\);/,
-      'must not clear pendingApproval when sending a message',
-    );
+    assert.doesNotMatch(src, /pendingApproval|handleResume/);
+    assert.match(src, /markSignupCta\(assistantId\)/);
   });
 
   it('restores pendingApproval from history pendingInterrupt', () => {

@@ -50,6 +50,7 @@ import { isQuotaExceededMessage } from '../utils/quotaExceeded';
 import { describeAction, multiActionCount, type MultiActionEntry } from '../utils/multiAction';
 import { planPromptDate } from '../utils/planPrompt';
 import { parseTypedApprovalReply } from '../utils/approvalReply';
+import { withTimeout, withUnlock } from '../utils/approvalUnlock';
 import { approvalToolTitleKey, isRecipeScheduledOn, localYmd } from '../utils/approvalTitle';
 import { needsFallbackApprovalCard, settleStaleInterrupts } from '../utils/interruptMessages';
 interface AICookingAssistantProps {
@@ -212,6 +213,12 @@ export function AICookingAssistant({
   } | null>(null);
   const [resumeInFlight, setResumeInFlight] = useState(false);
   const resumeLock = useRef(false);
+  // Set when a resume fails outright; the card is cleared and this offers a retry.
+  const [resumeError, setResumeError] = useState<{
+    approval: { sessionId: string; pendingTools: PendingToolSummary[]; interruptId?: string };
+    decision: 'approve' | 'reject';
+    message: string;
+  } | null>(null);
   const sendPromptRef = useRef<(text: string) => void>(() => undefined);
   const [recognizing, setRecognizing] = useState(false);
   const [recognizeError, setRecognizeError] = useState<string | null>(null);
@@ -564,6 +571,23 @@ export function AICookingAssistant({
     );
   };
 
+  const renderResumeError = () => {
+    if (!resumeError) return null;
+    return (
+      <div role="alert" className="mt-3 rounded-xl border border-line bg-surface p-4">
+        <p className="text-sm text-ink">{resumeError.message}</p>
+        <button
+          type="button"
+          disabled={resumeInFlight}
+          onClick={() => void handleResume(resumeError.decision, resumeError.approval)}
+          className="mt-3 w-full bg-herb text-white py-2 rounded-lg text-sm disabled:opacity-50"
+        >
+          {t('ai.approvalRetry')}
+        </button>
+      </div>
+    );
+  };
+
   const renderPendingApprovalCard = () => {
     if (!pendingApproval) return null;
     return (
@@ -601,6 +625,7 @@ export function AICookingAssistant({
 
   // Generate a streaming response from the backend
   const generateResponse = async (userInput: string) => {
+    setResumeError(null);
     const assistantId = `assistant-${Date.now()}`;
     const streamingMessage: Message = {
       id: assistantId,
@@ -837,17 +862,32 @@ export function AICookingAssistant({
     ]);
   };
 
-  const handleResume = async (decision: 'approve' | 'reject') => {
-    if (!pendingApproval || resumeLock.current) return;
-    const approval = pendingApproval;
+  const handleResume = async (
+    decision: 'approve' | 'reject',
+    retryApproval?: NonNullable<typeof pendingApproval>,
+  ) => {
+    const approval = retryApproval ?? pendingApproval;
+    if (!approval || resumeLock.current) return;
     resumeLock.current = true;
     setResumeInFlight(true);
+    setResumeError(null);
+    const failResume = (message: string) => {
+      // Clear the dead card and offer an inline retry instead of a silent lock.
+      setPendingApproval(null);
+      setResumeError({ approval, decision, message });
+    };
+    await withUnlock(() => {
+      resumeLock.current = false;
+      setResumeInFlight(false);
+    }, async () => {
     try {
-      const response = await chatApi.resume({
-        sessionId: approval.sessionId,
-        decision,
-        ...(approval.interruptId ? { interruptId: approval.interruptId } : {}),
-      });
+      const response = await withTimeout(
+        chatApi.resume({
+          sessionId: approval.sessionId,
+          decision,
+          ...(approval.interruptId ? { interruptId: approval.interruptId } : {}),
+        }),
+      );
       const outcome = classifyChatResume(response);
       if (outcome.kind === 'expired') {
         setPendingApproval(null);
@@ -877,7 +917,7 @@ export function AICookingAssistant({
         return;
       }
       if (outcome.kind === 'failed' || !response.success || !response.data) {
-        pushAssistantNote(response.message || t('ai.approvalFailed'));
+        failResume(response.message || t('ai.approvalFailed'));
         return;
       }
 
@@ -924,11 +964,9 @@ export function AICookingAssistant({
       }
     } catch (error) {
       console.error('Chat resume failed', error);
-      pushAssistantNote(t('ai.approvalFailed'));
-    } finally {
-      resumeLock.current = false;
-      setResumeInFlight(false);
+      failResume(t('ai.approvalFailed'));
     }
+    });
   };
 
   const handleSwitchSession = async (sessionId: string) => {
@@ -945,6 +983,7 @@ export function AICookingAssistant({
         await refreshSessions();
         setActiveSessionId(created.data.id);
         setPendingApproval(null);
+        setResumeError(null);
         setMessages([]);
         setSuggestedRecipes([]);
         setSelectedRecipe(null);
@@ -1488,6 +1527,9 @@ export function AICookingAssistant({
                     </div>
                   </div>
                 </div>
+              )}
+              {resumeError && !pendingApproval && (
+                <div className="max-w-3xl mx-auto w-full px-3 sm:px-4">{renderResumeError()}</div>
               )}
               {showFallbackApprovalCard && (
                 <div className="max-w-3xl mx-auto w-full px-3 sm:px-4">{renderPendingApprovalCard()}</div>

@@ -27,8 +27,8 @@ describe('approval card titles', () => {
     }
   });
 
-  it('both chat surfaces render the readable title', () => {
-    for (const f of ['AICookingAssistant.tsx', 'GuestChatBox.tsx']) {
+  it('the authenticated chat renders the readable title (guests get a sign-up CTA, no cards)', () => {
+    for (const f of ['AICookingAssistant.tsx']) {
       const src = readFileSync(join(root, 'src/components', f), 'utf8');
       assert.match(src, /approvalToolTitleKey\(/);
       assert.doesNotMatch(src, /<span className="font-medium text-ink">\{tool\.name\}<\/span>/);

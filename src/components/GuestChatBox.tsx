@@ -4,18 +4,15 @@ import { useTranslation } from 'react-i18next';
 import { RefreshCwIcon, SendIcon } from 'lucide-react';
 import { auth } from '../api/api-auth';
 import type { AppLanguage } from '../i18n/detect';
-import {
-  chatApi,
-  type ChatResponse,
-  type PendingToolSummary,
-} from '../api/chat';
+import { chatApi } from '../api/chat';
 import {
   readGuestToken,
   writeGuestToken,
 } from '../utils/guestSession';
 import { isQuotaExceededMessage } from '../utils/quotaExceeded';
-import { parseTypedApprovalReply } from '../utils/approvalReply';
-import { approvalToolTitleKey } from '../utils/approvalTitle';
+import { isSignupRequiredMessage } from '../utils/approvalUnlock';
+
+const STREAM_TIMEOUT_MS = 120_000;
 
 interface GuestChatBoxProps {
   onGetStarted: () => void;
@@ -76,10 +73,6 @@ export function GuestChatBox({
   const [messages, setMessages] = useState<GuestMessage[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [isTyping, setIsTyping] = useState(false);
-  const [pendingApproval, setPendingApproval] = useState<{
-    sessionId: string;
-    pendingTools: PendingToolSummary[];
-  } | null>(null);
   const [showSaveCta, setShowSaveCta] = useState(false);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
 
@@ -105,11 +98,6 @@ export function GuestChatBox({
     }
     return [];
   }, [t]);
-
-  const authOpts = useMemo(
-    () => (guestToken ? { bearerToken: guestToken } : undefined),
-    [guestToken],
-  );
 
   // Guest session is created lazily on the first send so the input is usable instantly.
   const ensureGuestToken = useCallback(async (): Promise<string | null> => {
@@ -147,67 +135,22 @@ export function GuestChatBox({
     const container = messagesContainerRef.current;
     if (!container) return;
     container.scrollTo({ top: container.scrollHeight, behavior: 'auto' });
-  }, [messages, isTyping, pendingApproval]);
+  }, [messages, isTyping]);
 
-  const applyAssistantResponse = useCallback((response: ChatResponse) => {
-    const assistantId = `assistant-${Date.now()}`;
-    if (response.type === 'interrupt') {
-      const tools = (response.data?.pendingTools as PendingToolSummary[] | undefined) ?? [];
-      const sid =
-        (response.data?.sessionId as string | undefined) ?? sessionId ?? '';
-      if (sid) setSessionId(sid);
-      setPendingApproval({ sessionId: sid, pendingTools: tools });
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: assistantId,
-          role: 'assistant',
-          content: response.message || 'Approval required before applying changes.',
-          type: 'interrupt',
-        },
-      ]);
-      return;
-    }
-    setPendingApproval(null);
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: assistantId,
-        role: 'assistant',
-        content: response.message || '',
-        type: response.type,
-      },
-    ]);
-    if (response.type === 'meal_suggestions') {
-      setShowSaveCta(true);
-    }
-  }, [sessionId]);
+  // Guests never get approve/reject buttons: a mutating action becomes a sign-up CTA.
+  const markSignupCta = (assistantId: string) => {
+    setMessages((prev) =>
+      prev.map((m) =>
+        m.id === assistantId
+          ? { ...m, content: t('ai.guestSignupCtaMessage'), type: 'signup_cta' }
+          : m,
+      ),
+    );
+  };
 
   const runExchange = async (prompt: string) => {
     const trimmed = prompt.trim();
     if (!trimmed || isTyping || minting) return;
-
-    // While an action is pending, typed text never starts a new turn and never
-    // hides the card: yes/no resolves it, anything else just gets a reminder.
-    if (pendingApproval) {
-      const typed = parseTypedApprovalReply(trimmed);
-      setMessages((prev) => [
-        ...prev,
-        { id: `user-${Date.now()}`, role: 'user', content: trimmed },
-        ...(typed
-          ? []
-          : [
-              {
-                id: `assistant-${Date.now()}`,
-                role: 'assistant' as const,
-                content: t('ai.approvalPendingReminder'),
-              },
-            ]),
-      ]);
-      setInputValue('');
-      if (typed) await handleResume(typed);
-      return;
-    }
 
     setMessages((prev) => [
       ...prev,
@@ -222,6 +165,8 @@ export function GuestChatBox({
       { id: assistantId, role: 'assistant', content: '', type: 'streaming' },
     ]);
 
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), STREAM_TIMEOUT_MS);
     try {
       const token = await ensureGuestToken();
       if (!token) {
@@ -247,39 +192,17 @@ export function GuestChatBox({
           onStatus: () => undefined,
           onSession: (sid) => setSessionId((current) => current ?? sid),
           onInterrupt: (response) => {
-            const tools =
-              (response.data?.pendingTools as PendingToolSummary[] | undefined) ?? [];
-            const sid =
-              (response.data?.sessionId as string | undefined) ?? sessionId ?? '';
-            if (sid) setSessionId(sid);
-            setPendingApproval({ sessionId: sid, pendingTools: tools });
-            setMessages((prev) =>
-              prev.map((m) =>
-                m.id === assistantId
-                  ? {
-                      ...m,
-                      content: mergeStreamedFinal(
-                        m.content,
-                        response.message || 'Approval required before applying changes.',
-                      ),
-                      type: 'interrupt',
-                    }
-                  : m,
-              ),
-            );
+            const sid = response.data?.sessionId;
+            if (typeof sid === 'string' && sid) setSessionId(sid);
+            markSignupCta(assistantId);
           },
           onDone: (response) => {
             if (response.data?.sessionId && typeof response.data.sessionId === 'string') {
               setSessionId(response.data.sessionId);
             }
             if (response.type === 'interrupt') {
-              const tools =
-                (response.data?.pendingTools as PendingToolSummary[] | undefined) ??
-                [];
-              const sid =
-                (response.data?.sessionId as string | undefined) ?? sessionId ?? '';
-              if (sid) setSessionId(sid);
-              setPendingApproval({ sessionId: sid, pendingTools: tools });
+              markSignupCta(assistantId);
+              return;
             }
             setMessages((prev) =>
               prev.map((m) =>
@@ -297,6 +220,10 @@ export function GuestChatBox({
             }
           },
           onError: (message) => {
+            if (isSignupRequiredMessage(message)) {
+              markSignupCta(assistantId);
+              return;
+            }
             const quota = isQuotaExceededMessage(message);
             setMessages((prev) =>
               prev.map((m) =>
@@ -314,47 +241,20 @@ export function GuestChatBox({
             );
           },
         },
-        undefined,
+        controller.signal,
         { bearerToken: token },
       );
-    } finally {
-      setIsTyping(false);
-    }
-  };
-
-  const handleResume = async (decision: 'approve' | 'reject') => {
-    if (!pendingApproval?.sessionId || !guestToken || isTyping) return;
-    setIsTyping(true);
-    try {
-      const res = await chatApi.resume(
-        { sessionId: pendingApproval.sessionId, decision },
-        authOpts,
-      );
-      if (res.success && res.data) {
-        applyAssistantResponse(res.data);
-      } else {
-        if (res.code === 'no_pending_action') setPendingApproval(null);
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `assistant-${Date.now()}`,
-            role: 'assistant',
-            content: res.message || 'Could not complete that action.',
-            type: 'error',
-          },
-        ]);
-      }
     } catch {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `assistant-${Date.now()}`,
-          role: 'assistant',
-          content: 'Could not complete that action.',
-          type: 'error',
-        },
-      ]);
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === assistantId && m.type === 'streaming' && !m.content
+            ? { ...m, content: 'Something went wrong. Please try again.', type: 'error' }
+            : m,
+        ),
+      );
     } finally {
+      clearTimeout(timer);
+      // Input and chips must always come back, whatever happened above.
       setIsTyping(false);
     }
   };
@@ -374,7 +274,6 @@ export function GuestChatBox({
     ]);
     setInputValue('');
     setIsTyping(false);
-    setPendingApproval(null);
     setShowSaveCta(false);
     setSessionId(null);
   };
@@ -434,6 +333,15 @@ export function GuestChatBox({
                     : isTyping && message.type === 'streaming'
                       ? null
                       : null}
+                  {message.type === 'signup_cta' ? (
+                    <button
+                      type="button"
+                      onClick={onGetStarted}
+                      className="mt-3 block w-full rounded-lg bg-herb px-3 py-2 text-sm font-medium text-white"
+                    >
+                      {t('ai.guestSignupCtaButton')}
+                    </button>
+                  ) : null}
                   {message.type === 'quota_upsell' ? (
                     <button
                       type="button"
@@ -455,38 +363,6 @@ export function GuestChatBox({
                     <span className="h-2 w-2 animate-typing-dot rounded-full bg-muted/70 [animation-delay:120ms]" />
                     <span className="h-2 w-2 animate-typing-dot rounded-full bg-muted/70 [animation-delay:240ms]" />
                   </div>
-                </div>
-              </div>
-            )}
-
-            {pendingApproval && (
-              <div className="rounded-xl border border-line bg-surface p-3">
-                <p className="text-sm font-medium text-ink">{t('ai.guestApproveTitle')}</p>
-                <ul className="mt-2 space-y-1 text-xs text-muted">
-                  {pendingApproval.pendingTools.map((tool, index) => (
-                    <li key={`${tool.name}-${index}`}>
-                      <span className="font-medium text-ink">{t(approvalToolTitleKey(tool.name))}</span>
-                      {tool.argsSummary ? ` — ${tool.argsSummary}` : ''}
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-3 flex gap-2">
-                  <button
-                    type="button"
-                    disabled={isTyping}
-                    onClick={() => void handleResume('approve')}
-                    className="flex-1 rounded-lg bg-herb py-2 text-sm text-white disabled:opacity-50"
-                  >
-                    {t('ai.guestApprove')}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={isTyping}
-                    onClick={() => void handleResume('reject')}
-                    className="flex-1 rounded-lg bg-sage/40 py-2 text-sm text-ink disabled:opacity-50"
-                  >
-                    {t('ai.guestReject')}
-                  </button>
                 </div>
               </div>
             )}
