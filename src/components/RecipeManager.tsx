@@ -7,7 +7,7 @@ import { IngredientEntry, Folder, Recipe } from '../api/types';
 import { ImageUploadApi } from '../api/ImageUploader';
 import { Loading } from './Loading';
 import { UnitSelect, QuantityLabel, preferredUnitForIngredient } from './UnitSelect';
-import { fromBase, resolveIngredientUnits, resolveSelectedUnit, unitSelectOptions, type MeasurementSystem } from '../utils/units';
+import { DEFAULT_RECIPE_UNIT, withDisplayedUnits, fromBase, resolveIngredientUnits, resolveSelectedUnit, unitSelectOptions, type MeasurementSystem } from '../utils/units';
 import { AppHeader } from './AppHeader';
 import { hasEmptyIngredientName, searchIngredientNames } from '../utils/ingredientSearch';
 
@@ -147,7 +147,7 @@ export function RecipeManager({
     ingredients: [{
       name: '',
       quantity: 1,
-      unit: '',
+      unit: DEFAULT_RECIPE_UNIT,
     }],
     image: null as any,
     folder_id: '' as string,
@@ -425,7 +425,7 @@ export function RecipeManager({
         ingredients: [...selectedRecipe.ingredients, {
           name: '',
           quantity: 1,
-          unit: ''
+          unit: DEFAULT_RECIPE_UNIT
         }]
       });
     } else {
@@ -434,7 +434,7 @@ export function RecipeManager({
         ingredients: [...newRecipe.ingredients, {
           name: '',
           quantity: 1,
-          unit: ''
+          unit: DEFAULT_RECIPE_UNIT
         }]
       });
     }
@@ -465,7 +465,7 @@ export function RecipeManager({
         setNewRecipeError('Ingredient names cannot be empty.');
         return;
       }
-      const cleanedRecipe = { ...selectedRecipe, instructions: splitInstructionSteps(selectedRecipe.instructions) };
+      const cleanedRecipe = { ...selectedRecipe, ingredients: withDisplayedUnits(selectedRecipe.ingredients), instructions: splitInstructionSteps(selectedRecipe.instructions) };
       updateRecipe(cleanedRecipe);
       setRecipes(prev => prev.map(r => r.id === cleanedRecipe.id ? cleanedRecipe : r));
       setSelectedRecipe(null);
@@ -478,6 +478,7 @@ export function RecipeManager({
       // Skip pantry availability validation per request
       const recipeToAdd = {
         ...newRecipe,
+        ingredients: withDisplayedUnits(newRecipe.ingredients),
         instructions: splitInstructionSteps(newRecipe.instructions),
         folder_id: newRecipe.folder_id || (currentFolder ? currentFolder.id : uncategorizedFolderId)
       };

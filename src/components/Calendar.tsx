@@ -25,6 +25,7 @@ import {
   relativeDayKey,
   shortageRangeLabel,
   startOfWeekLocal,
+  weekdayLabels,
 } from '../utils/calendarDates';
 import {
   planRangeShortages,
@@ -351,7 +352,7 @@ export function Calendar({
   // Month names for header
   const monthNames = Array.from({ length: 12 }, (_, i) => t(`months.${i}`));
   // Day names for header
-  const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const dayNames = weekdayLabels(dateLocale(i18n.language));
   // Get meal type color
   const getMealTypeColor = (type: string) => {
     switch (type) {

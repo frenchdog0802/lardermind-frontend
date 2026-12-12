@@ -362,3 +362,11 @@ export function mergeQuantities(
     return null;
   }
 }
+
+/** Unit a blank ingredient row shows (first option of the unit select) and must persist. */
+export const DEFAULT_RECIPE_UNIT = 'g';
+
+/** Make sure every row persists the unit its select displays (blank -> default "g"). */
+export function withDisplayedUnits<T extends { unit?: string | null }>(rows: T[]): T[] {
+  return rows.map(r => (r.unit && r.unit.trim() ? r : { ...r, unit: DEFAULT_RECIPE_UNIT }));
+}
