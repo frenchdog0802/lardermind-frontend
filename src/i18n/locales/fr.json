@@ -207,6 +207,8 @@
     "stockOk": "Le garde-manger a l’air suffisant",
     "stockShort": "Ingrédients manquants",
     "stockUnknown": "Impossible de vérifier le garde-manger (aucune recette liée)",
+    "stockChecking": "Vérification du garde-manger…",
+    "stockUnavailable": "Impossible de vérifier le garde-manger pour l'instant",
     "onShoppingList": "Dans ta liste de courses. Mis à jour quand tu les achètes et les coches.",
     "untitledMeal": "Repas sans titre",
     "addMissingToShopping": "Ajouter les manquants aux courses",

@@ -207,6 +207,8 @@
     "stockOk": "庫存看起來足夠",
     "stockShort": "缺少食材",
     "stockUnknown": "無法檢查庫存（未連結食譜）",
+    "stockChecking": "正在檢查庫存…",
+    "stockUnavailable": "目前無法檢查庫存",
     "onShoppingList": "已在購物清單。買完並勾選後會自動更新。",
     "untitledMeal": "未命名餐點",
     "addMissingToShopping": "將缺少的加入購物清單",

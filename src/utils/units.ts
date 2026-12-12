@@ -273,7 +273,14 @@ export function unitSelectOptions(
 
 /** The unit the select actually displays (empty value falls back to the first option). */
 export function resolveSelectedUnit(value: string | null | undefined, options: string[]): string {
-  return value || options[0] || '';
+  const raw = (value ?? '').trim();
+  if (!raw) return options[0] || '';
+  if (options.includes(raw)) return raw;
+  // Case / alias / plural variants (Tbsp, cloves, piece...) map to the matching option.
+  const normalized = normalizeUnit(raw);
+  if (normalized && options.includes(normalized)) return normalized;
+  // Unknown unit: keep it as stored (UnitSelect adds it as an option) rather than defaulting.
+  return raw;
 }
 
 export function parseFractionInput(raw: string): number | null {

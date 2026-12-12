@@ -207,6 +207,8 @@
     "stockOk": "パントリーの食材は足りています",
     "stockShort": "足りない食材があります",
     "stockUnknown": "パントリーを確認できません（レシピが未連携）",
+    "stockChecking": "パントリーを確認中…",
+    "stockUnavailable": "現在パントリーを確認できません",
     "onShoppingList": "買い物リストに入っています。購入してチェックすると更新されます。",
     "untitledMeal": "名称未設定の食事",
     "addMissingToShopping": "足りないものを買い物リストへ",

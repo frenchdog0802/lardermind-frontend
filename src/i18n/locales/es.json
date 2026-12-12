@@ -207,6 +207,8 @@
     "stockOk": "La despensa parece suficiente",
     "stockShort": "Faltan ingredientes",
     "stockUnknown": "No se puede revisar la despensa (sin receta vinculada)",
+    "stockChecking": "Revisando la despensa…",
+    "stockUnavailable": "No se puede revisar la despensa ahora",
     "onShoppingList": "Está en tu lista de compras. Se actualiza cuando lo compres y lo marques.",
     "untitledMeal": "Comida sin título",
     "addMissingToShopping": "Agregar faltantes a compras",

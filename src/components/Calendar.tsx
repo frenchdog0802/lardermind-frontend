@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { planPromptDate } from '../utils/planPrompt';
 import { ChevronLeftIcon, ChevronRightIcon, CheckIcon, PackageIcon, ImageIcon, PlusIcon, TrashIcon, XIcon, AlertCircleIcon, SearchIcon, ChevronDownIcon, CalendarIcon, ListIcon, MoreHorizontalIcon, ChevronUpIcon, ShoppingCartIcon } from 'lucide-react';
 import { usePantry, normalizeRecipe } from '../contexts/pantryContext';
+import { stockTitleKey, hasLinkedRecipe } from '../utils/stockStatus';
 import { mealPlanApi } from '../api/mealPlan';
 import {
   MealAvailabilityEntry,
@@ -305,16 +306,8 @@ export function Calendar({
     }
   };
 
-  const stockLightTitle = (status: MealAvailabilityStatus | undefined) => {
-    switch (status) {
-      case 'ok':
-        return t('calendar.stockOk');
-      case 'short':
-        return t('calendar.stockShort');
-      default:
-        return t('calendar.stockUnknown');
-    }
-  };
+  const stockLightTitle = (status: MealAvailabilityStatus | undefined, item: MealPlan) =>
+    t(`calendar.${stockTitleKey(status, hasLinkedRecipe(item))}`);
 
   const formatShortageSummary = (shortages: MealConfirmShortage[]) => {
     const summary = shortages
@@ -882,8 +875,8 @@ export function Calendar({
                                 )}
                                 <span
                                   className={`absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border border-surface ${stockLightClass(avail?.status)}`}
-                                  title={stockLightTitle(avail?.status)}
-                                  aria-label={stockLightTitle(avail?.status)}
+                                  title={stockLightTitle(avail?.status, item)}
+                                  aria-label={stockLightTitle(avail?.status, item)}
                                 />
                               </div>
                               <div className="min-w-0 flex-1">
@@ -1031,7 +1024,7 @@ export function Calendar({
                               )}
                               <span
                                 className={`absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border border-surface ${stockLightClass(avail?.status)}`}
-                                title={stockLightTitle(avail?.status)}
+                                title={stockLightTitle(avail?.status, item)}
                               />
                             </div>
                             <div className="min-w-0">

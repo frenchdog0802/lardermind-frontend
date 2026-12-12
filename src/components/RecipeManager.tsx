@@ -7,7 +7,7 @@ import { IngredientEntry, Folder, Recipe } from '../api/types';
 import { ImageUploadApi } from '../api/ImageUploader';
 import { Loading } from './Loading';
 import { UnitSelect, QuantityLabel, preferredUnitForIngredient } from './UnitSelect';
-import { fromBase, resolveIngredientUnits, type MeasurementSystem } from '../utils/units';
+import { fromBase, resolveIngredientUnits, resolveSelectedUnit, unitSelectOptions, type MeasurementSystem } from '../utils/units';
 import { AppHeader } from './AppHeader';
 import { hasEmptyIngredientName, searchIngredientNames } from '../utils/ingredientSearch';
 
@@ -266,6 +266,14 @@ export function RecipeManager({
   const toEditRecipe = useCallback((recipe: Recipe): Recipe => ({
     ...recipe,
     ingredients: recipe.ingredients.map(item => {
+      // Recipe rows store quantity in their own `unit`; show exactly that, never a
+      // unit guessed from ingredient hints (which made every row default to "g").
+      if (item.unit && item.unit.trim()) {
+        return {
+          ...item,
+          unit: resolveSelectedUnit(item.unit, unitSelectOptions(undefined, measurementSystem, false)),
+        };
+      }
       const preferred = preferredUnitForIngredient(item, measurementSystem);
       const resolved = resolveIngredientUnits(item);
       const qty = Number(item.quantity) || 0;

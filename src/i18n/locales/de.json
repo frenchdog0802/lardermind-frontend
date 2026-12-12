@@ -207,6 +207,8 @@
     "stockOk": "Vorrat reicht aus",
     "stockShort": "Fehlende Zutaten",
     "stockUnknown": "Vorrat nicht prüfbar (kein verknüpftes Rezept)",
+    "stockChecking": "Vorrat wird geprüft…",
+    "stockUnavailable": "Vorrat derzeit nicht prüfbar",
     "onShoppingList": "Steht auf deiner Einkaufsliste. Wird aktualisiert, sobald du eingekauft und abgehakt hast.",
     "untitledMeal": "Mahlzeit ohne Titel",
     "addMissingToShopping": "Fehlendes auf die Einkaufsliste",
