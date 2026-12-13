@@ -138,6 +138,8 @@ export interface MealConfirmShortage {
     needed: number;
     available: number;
     unit: string;
+    amount_note?: string | null;
+    onShoppingList?: boolean;
 }
 
 export interface ConfirmMealPlanResult {

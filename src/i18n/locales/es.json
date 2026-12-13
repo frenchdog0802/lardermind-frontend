@@ -168,7 +168,8 @@
     "languageHint": "Elige el idioma de la aplicación.",
     "langEn": "English",
     "langZh": "中文",
-    "signOut": "Cerrar sesión"
+    "signOut": "Cerrar sesión",
+    "subscription": "Suscripción"
   },
   "calendar": {
     "title": "Calendario de cocina",
@@ -234,7 +235,8 @@
     "nextMonth": "Mes siguiente",
     "deleteRecipeAria": "Eliminar receta",
     "cookHint": "¡Cocina algo delicioso hoy!",
-    "remove": "Quitar"
+    "remove": "Quitar",
+    "onListSummary": "Ya está en tu lista de compras: {{summary}}{{extra}}"
   },
   "pantry": {
     "itemCount_one": "{{count}} artículo",
@@ -381,7 +383,10 @@
     "amountNote": "Nota de cantidad",
     "amountNotePlaceholder": "p. ej. una pizca",
     "useQuantity": "Usar una cantidad",
-    "useAmountNote": "Usar una nota (p. ej. una pizca)"
+    "useAmountNote": "Usar una nota (p. ej. una pizca)",
+    "recipeCount_one": "{{count}} receta",
+    "recipeCount_other": "{{count}} recetas",
+    "recipeCount_many": "{{count}} recetas"
   },
   "ai": {
     "title": "Asistente de cocina con IA",
@@ -450,7 +455,7 @@
     "approvalRetry": "Reintentar",
     "quotaUpsellGuest": "Ya usaste los mensajes de IA de invitado de hoy. Regístrate gratis para seguir, y empieza una prueba Pro de 7 días cuando mejores tu plan.",
     "quotaUpsellGuestCta": "Regístrate gratis",
-    "quotaUpsellFree": "Alcanzaste el límite de IA del plan Gratis de hoy. Empieza una prueba Pro de 7 días y obtén 150 mensajes al día.",
+    "quotaUpsellFree": "Alcanzaste el límite de IA del plan Gratis de esta semana (50 mensajes). Empieza una prueba Pro de 7 días y obtén 300 mensajes por semana.",
     "quotaUpsellFreeCta": "Empezar prueba Pro de 7 días",
     "guestApproveTitle": "¿Aprobar estos cambios?",
     "guestApprove": "Aprobar",
@@ -530,7 +535,9 @@
     "statusPantryCheck": "Revisando tu despensa…",
     "statusPantryUpdate": "Actualizando tu despensa…",
     "statusRecipes": "Buscando entre las recetas…",
-    "statusDefault": "Trabajando en ello…"
+    "statusDefault": "Trabajando en ello…",
+    "approvalInterrupted": "Esa aprobación se interrumpió antes de terminar. No la volví a ejecutar. Revisa tu cocina y vuelve a pedirlo si falta algo.",
+    "changesRejected": "No hice esos cambios."
   },
   "setupGuide": {
     "title": "Guía de configuración",
@@ -620,7 +627,7 @@
       "q2": "¿En qué se diferencia de SuperCook?",
       "a2": "SuperCook es excelente como buscador de recetas para \"¿qué puedo preparar con estos ingredientes?\". LarderMind incluye esa idea dentro de un ciclo completo de cocina (despensa continua, plan semanal, lista de compras y confirmación de lo cocinado), no solo una búsqueda de recetas puntual.",
       "q3": "¿Hay un plan gratuito?",
-      "a3": "Sí. El plan Gratis incluye despensa, compras, calendario y un límite diario de chat con IA. Mejora cuando quieras con una prueba Pro de 7 días, y después tendrás límites más altos de IA y de cargas desde $4.99/mes.",
+      "a3": "Sí. El plan Gratis incluye despensa, compras, calendario y 50 mensajes de chat con IA por semana. Mejora cuando quieras con una prueba Pro de 7 días y después tendrás 300 mensajes de IA por semana y límites de carga más altos desde $4.99/mes.",
       "q4": "¿Dónde funciona?",
       "a4": "En la web, en iOS y en Android. Regístrate gratis en la web para empezar y usa la misma cocina en todos tus dispositivos."
     },
@@ -707,5 +714,36 @@
       "pasta": "500 g",
       "bag": "1 bolsa"
     }
+  },
+  "subscriptionPanel": {
+    "loading": "Cargando suscripción…",
+    "loadError": "No se pudo cargar el estado de la suscripción.",
+    "paid": "Pago recibido. Tu suscripción Pro está activa.",
+    "paidSoon": "Pago recibido. Tu suscripción Pro se activará en breve.",
+    "cancelled": "Se canceló el pago. Puedes mejorar tu plan cuando quieras desde aquí.",
+    "portalBack": "Has vuelto del portal de facturación. El estado de tu plan aparece abajo.",
+    "yourPlan": "Tu plan",
+    "trialActive": "Prueba Pro activa hasta el {{date}}.",
+    "planActive": "{{plan}} activo.",
+    "planActiveUntil": "{{plan}} activo hasta el {{date}}.",
+    "freePlan": "Estás en el plan Gratis. Mejora cuando quieras con una prueba Pro de 7 días.",
+    "usageTitle": "Uso de este período",
+    "aiWeek": "Mensajes de IA esta semana",
+    "recipesSaved": "Recetas guardadas",
+    "uploadsMonth": "Imágenes subidas este mes",
+    "unlimited": "Ilimitado",
+    "billing": "Facturación",
+    "billingHint": "Actualiza el método de pago, cambia de plan o cancela en el portal de clientes de Stripe.",
+    "manage": "Gestionar facturación",
+    "opening": "Abriendo…",
+    "portalError": "No se pudo abrir el portal de facturación",
+    "startTrial": "Empieza tu prueba Pro de 7 días",
+    "trialHint": "Prueba Pro gratis 7 días; después, 300 mensajes de IA por semana y recetas y cargas ilimitadas.",
+    "priceAfter": "$4.99/mes o $39.99/año después de la prueba.",
+    "noWeb": "El pago web aún no está configurado. Suscríbete desde la app móvil o contacta con soporte.",
+    "redirecting": "Redirigiendo…",
+    "monthly": "Suscribirse mensual — $4.99",
+    "yearly": "Suscribirse anual — $39.99",
+    "checkoutError": "No se pudo iniciar el pago"
   }
 }

@@ -93,3 +93,38 @@ describe('Need, banner and shopping list agree on salt 18 g (round 5)', () => {
     assert.equal(shortagesNotOnList([cooked], [{ name: 'Rice', quantity: 600, unit: 'g' }]).length, 0);
   });
 });
+
+import { isShortageOnList, shortageDisplay, shortagesOnList } from './shortages.ts';
+describe('vague shortages and banner state', () => {
+  const pepper = { name: 'black pepper（少許）（少許）', needed: 0, available: 0, unit: '' };
+  it('renders vague as clean name + note, never a quantity', () => {
+    const d = shortageDisplay(pepper);
+    assert.equal(d.name, 'black pepper');
+    assert.equal(d.note, '少許');
+    assert.equal(d.deficit, 0);
+    assert.equal(d.vague, true);
+  });
+  it('aggregate keeps vague items once, as notes', () => {
+    const out = aggregateShortages([[pepper], [{ ...pepper, name: 'Black pepper (a pinch)' }]]);
+    assert.equal(out.length, 1);
+    assert.equal(out[0]!.name, 'black pepper');
+  });
+  it('shortages already on the list (even count vs mass) are not "missing"', () => {
+    const list = [
+      { name: 'Tomato', quantity: 3, unit: 'pcs' },
+      { name: 'Egg', quantity: 6, unit: 'pcs' },
+      { name: 'Rice', quantity: 440, unit: 'g' },
+    ];
+    const shorts = [
+      { name: '番茄', needed: 300, available: 0, unit: 'g' },
+      { name: 'Tomato', needed: 300, available: 0, unit: 'g' },
+      { name: 'Egg', needed: 4, available: 0, unit: 'pcs' },
+      { name: 'Rice', needed: 150, available: 0, unit: 'g' },
+      { name: 'Garlic', needed: 2, available: 0, unit: 'clove' },
+    ];
+    assert.deepEqual(shortagesNotOnList(shorts, list).map((s) => s.name), ['番茄', 'Garlic']);
+    assert.equal(shortagesOnList(shorts, list).length, 3);
+    assert.equal(isShortageOnList({ ...pepper, name: 'Rice (a pinch)' }, list), true);
+    assert.equal(isShortageOnList({ name: 'Milk', needed: 1, available: 0, unit: 'l', onShoppingList: true }, []), true);
+  });
+});

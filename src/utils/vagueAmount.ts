@@ -20,15 +20,30 @@ export interface ResolvedAmount {
 
 const SUFFIX = /\s*[（(]\s*([^（）()]+?)\s*[）)]\s*$/u;
 
-/** Split a trailing （…）/(...) suffix off a name. Only the final group is considered. */
+/**
+ * Split ALL trailing （…）/(...) groups off a name (idempotent: "鹽（一小撮）（一小撮）" and
+ * "salt (a pinch) (a pinch)" both reduce to the clean name). The innermost-first note wins;
+ * repeated identical notes collapse. Mixed full/half width and stray spaces are handled.
+ */
 export function splitNameSuffix(name: string | null | undefined): { name: string; note: string } {
-  const raw = (name ?? '').trim();
-  const m = SUFFIX.exec(raw);
-  if (!m) return { name: raw, note: '' };
-  const clean = raw.slice(0, m.index).trim();
-  // A name that is only a parenthetical stays as-is.
-  if (!clean) return { name: raw, note: '' };
-  return { name: clean, note: m[1].trim() };
+  let rest = (name ?? '').trim();
+  const notes: string[] = [];
+  for (;;) {
+    const m = SUFFIX.exec(rest);
+    if (!m) break;
+    const clean = rest.slice(0, m.index).trim();
+    // A name that is only a parenthetical stays as-is.
+    if (!clean) break;
+    notes.unshift(m[1].trim());
+    rest = clean;
+  }
+  const note = notes.find(n => n) ?? '';
+  return { name: rest, note };
+}
+
+/** Clean display name: every vague suffix removed. */
+export function cleanIngredientName(name: string | null | undefined): string {
+  return splitNameSuffix(name).name;
 }
 
 const FILLER_UNITS = new Set(['', 'pcs', 'pc', 'piece', 'pieces', 'unit', 'units']);

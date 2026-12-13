@@ -1,4 +1,5 @@
 /** Shortage math shared by the Calendar banner, per-meal rows and "add to shopping". */
+import { resolveAmount } from './vagueAmount.ts';
 import { fromBase, kindOf, normalizeUnit, toBase } from './units.ts';
 
 export type ShortageLike = {
@@ -7,6 +8,10 @@ export type ShortageLike = {
   needed: number;
   available?: number;
   unit: string;
+  /** Free-text amount ("a pinch", "少許") for vague ingredients. */
+  amount_note?: string | null;
+  /** Newer backends flag shortages that are already on the user's shopping list. */
+  onShoppingList?: boolean;
 };
 
 export type ShortageMealLike = {
@@ -24,6 +29,19 @@ type ShoppingRowLike = {
 };
 
 const round = (n: number) => Math.round(n * 1000) / 1000;
+
+/** A shortage with no real quantity: "a pinch of pepper", name suffix or amount_note, or needed <= 0. */
+export function isVagueShortage(s: ShortageLike): boolean {
+  const r = resolveAmount({ name: s.name, quantity: s.needed, unit: s.unit, amount_note: s.amount_note });
+  return r.vague || !((s.needed ?? 0) > 0);
+}
+
+/** Clean name + note for rendering; never carries a "(0)" quantity or a doubled suffix. */
+export function shortageDisplay(s: ShortageLike): { name: string; note: string; vague: boolean; deficit: number } {
+  const r = resolveAmount({ name: s.name, quantity: s.needed, unit: s.unit, amount_note: s.amount_note });
+  const vague = isVagueShortage(s);
+  return { name: r.name || s.name, note: vague ? r.note : '', vague, deficit: vague ? 0 : shortageDeficit(s) };
+}
 
 /** What is still missing for one shortage (needed minus on hand). */
 export function shortageDeficit(s: ShortageLike): number {
@@ -52,7 +70,7 @@ function singular(t: string): string {
 export function shortageNameKey(name: string): string {
   let tokens = name
     .toLowerCase()
-    .replace(/\([^)]*\)/g, ' ')
+    .replace(/[(（][^)）]*[)）]/g, ' ')
     .replace(/[,;]+/g, ' ')
     .split(/\s+/)
     .filter(Boolean)
@@ -77,6 +95,13 @@ export function aggregateShortages(lists: ShortageLike[][]): Array<ShortageLike 
   const out: Array<ShortageLike & { available: number }> = [];
   for (const list of lists) {
     for (const s of list) {
+      if (isVagueShortage(s)) {
+        const clean = shortageDisplay(s);
+        if (!out.some((o) => shortageNameKey(o.name) === shortageNameKey(clean.name))) {
+          out.push({ ...s, name: clean.name, needed: 0, available: 0, unit: '', amount_note: clean.note });
+        }
+        continue;
+      }
       const deficit = shortageDeficit(s);
       if (deficit <= 0) continue;
       const existing = out.find((o) => itemKey(o) === itemKey(s));
@@ -123,7 +148,29 @@ export function shortagesNotOnList<T extends ShortageLike>(
   shortages: T[],
   shoppingList: ShoppingRowLike[],
 ): T[] {
-  return shortages.filter((s) => qtyStillToBuy(s.name, s.unit, shortageDeficit(s), shoppingList) > 1e-6);
+  return shortages.filter((s) => !isShortageOnList(s, shoppingList));
+}
+
+/** Shortages that are already on the list (complement of shortagesNotOnList). */
+export function shortagesOnList<T extends ShortageLike>(shortages: T[], shoppingList: ShoppingRowLike[]): T[] {
+  return shortages.filter((s) => isShortageOnList(s, shoppingList));
+}
+
+/**
+ * Is this shortage already covered by an unchecked shopping row? Same name + compatible unit:
+ * covered when the quantity suffices. Same name but count vs mass (3 pcs tomato vs 300 g) can't
+ * be compared, so any such row counts as covered. Vague shortages are covered by any same-name row.
+ */
+export function isShortageOnList(s: ShortageLike, shoppingList: ShoppingRowLike[]): boolean {
+  // Newer backends compute this server-side (canonical names, unit + count<->mass); trust it.
+  if (typeof s.onShoppingList === 'boolean') return s.onShoppingList;
+  const d = shortageDisplay(s);
+  const key = shortageNameKey(d.name);
+  const rows = shoppingList.filter((r) => !r.checked && shortageNameKey(r.name) === key);
+  if (rows.length === 0) return false;
+  if (d.vague) return true;
+  if (qtyStillToBuy(d.name, s.unit, d.deficit, shoppingList) <= 1e-6) return true;
+  return rows.some((r) => rowQtyInUnit(1, r.unit, s.unit) == null);
 }
 
 /** Quantity of `name` already on unchecked shopping rows, expressed in `unit` (0 if none / incompatible). */

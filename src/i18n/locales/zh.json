@@ -168,7 +168,8 @@
     "languageHint": "選擇應用程式顯示語言。",
     "langEn": "English",
     "langZh": "中文",
-    "signOut": "登出"
+    "signOut": "登出",
+    "subscription": "訂閱"
   },
   "calendar": {
     "title": "烹飪行事曆",
@@ -234,7 +235,8 @@
     "nextMonth": "下個月",
     "deleteRecipeAria": "刪除食譜",
     "cookHint": "今天來煮點好吃的吧！",
-    "remove": "移除"
+    "remove": "移除",
+    "onListSummary": "已在購物清單：{{summary}}{{extra}}"
   },
   "pantry": {
     "itemCount_other": "{{count}} 項食材",
@@ -377,7 +379,8 @@
     "amountNote": "份量備註",
     "amountNotePlaceholder": "例如：少許",
     "useQuantity": "改用數量",
-    "useAmountNote": "改用備註（例如：少許）"
+    "useAmountNote": "改用備註（例如：少許）",
+    "recipeCount_other": "{{count}} 個食譜"
   },
   "ai": {
     "title": "AI 烹飪助手",
@@ -446,7 +449,7 @@
     "approvalRetry": "重試",
     "quotaUpsellGuest": "今日訪客 AI 訊息已用完。免費註冊即可繼續 — 升級還可享 7 天 Pro 試用。",
     "quotaUpsellGuestCta": "免費註冊",
-    "quotaUpsellFree": "今日免費方案 AI 上限已到。開始 7 天 Pro 試用，每天 150 則訊息。",
+    "quotaUpsellFree": "本週免費方案 AI 上限（50 則）已到。開始 7 天 Pro 試用，每週 300 則訊息。",
     "quotaUpsellFreeCta": "開始 7 天 Pro 試用",
     "guestApproveTitle": "確認套用這些變更？",
     "guestApprove": "確認",
@@ -526,7 +529,9 @@
     "statusPantryCheck": "正在查看你的食材庫…",
     "statusPantryUpdate": "正在更新你的食材庫…",
     "statusRecipes": "正在翻閱食譜…",
-    "statusDefault": "處理中…"
+    "statusDefault": "處理中…",
+    "approvalInterrupted": "這個確認在完成前被中斷了，我沒有再次執行。請檢查你的廚房資料，若有缺漏請再告訴我。",
+    "changesRejected": "我沒有執行這些變更。"
   },
   "setupGuide": {
     "title": "設定指南",
@@ -616,7 +621,7 @@
       "q2": "和 SuperCook 有什麼不同？",
       "a2": "SuperCook 擅長回答「這些食材可以做什麼？」的食譜搜尋。LarderMind 把這個概念放進完整的廚房循環 —— 持續更新的食材庫存、每週計畫、採買清單與烹煮確認 —— 而不只是一次性的食譜搜尋。",
       "q3": "有免費方案嗎？",
-      "a3": "有。免費方案包含食材庫存、採買清單、行事曆，以及每日 AI 對話額度。隨時可升級並享 7 天 Pro 試用 —— 之後每月 $4.99 起即可享有更高的 AI 與上傳額度。",
+      "a3": "有。免費方案包含食材庫存、採買清單、行事曆，以及每週 50 則 AI 對話訊息。隨時可升級並享 7 天 Pro 試用 —— 之後每週 300 則 AI 訊息，並以每月 $4.99 起享有更高的上傳額度。",
       "q4": "可以在哪裡使用？",
       "a4": "支援網頁、iOS 與 Android。先在網頁免費註冊，即可在不同裝置使用同一個廚房。"
     },
@@ -703,5 +708,36 @@
       "pasta": "500 公克",
       "bag": "1 袋"
     }
+  },
+  "subscriptionPanel": {
+    "loading": "正在載入訂閱資訊…",
+    "loadError": "無法載入訂閱狀態。",
+    "paid": "已收到付款，你的 Pro 訂閱已啟用。",
+    "paidSoon": "已收到付款，你的 Pro 訂閱即將啟用。",
+    "cancelled": "已取消結帳。你隨時可以在這裡升級。",
+    "portalBack": "已從帳單入口返回，你的方案狀態如下。",
+    "yourPlan": "你的方案",
+    "trialActive": "Pro 試用中，至 {{date}} 結束。",
+    "planActive": "{{plan}} 已啟用。",
+    "planActiveUntil": "{{plan}} 已啟用，至 {{date}}。",
+    "freePlan": "你目前使用免費方案。隨時可升級並享 7 天 Pro 試用。",
+    "usageTitle": "本期用量",
+    "aiWeek": "本週 AI 訊息",
+    "recipesSaved": "已儲存食譜",
+    "uploadsMonth": "本月圖片上傳",
+    "unlimited": "無限制",
+    "billing": "帳單",
+    "billingHint": "可在 Stripe 客戶入口更新付款方式、切換方案或取消訂閱。",
+    "manage": "管理帳單",
+    "opening": "正在開啟…",
+    "portalError": "無法開啟帳單入口",
+    "startTrial": "開始 7 天 Pro 試用",
+    "trialHint": "免費試用 Pro 7 天，之後每週 300 則 AI 訊息，食譜與上傳不限量。",
+    "priceAfter": "試用後每月 $4.99 或每年 $39.99。",
+    "noWeb": "網頁結帳尚未設定。請使用手機 App 訂閱，或聯絡客服。",
+    "redirecting": "正在跳轉…",
+    "monthly": "按月訂閱 — $4.99",
+    "yearly": "按年訂閱 — $39.99",
+    "checkoutError": "無法開始結帳"
   }
 }

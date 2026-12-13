@@ -168,7 +168,8 @@
     "languageHint": "アプリの表示言語を選択してください。",
     "langEn": "English",
     "langZh": "中文",
-    "signOut": "ログアウト"
+    "signOut": "ログアウト",
+    "subscription": "サブスクリプション"
   },
   "calendar": {
     "title": "料理カレンダー",
@@ -234,7 +235,8 @@
     "nextMonth": "次の月",
     "deleteRecipeAria": "レシピを削除",
     "cookHint": "今日は美味しいものを作りましょう！",
-    "remove": "削除"
+    "remove": "削除",
+    "onListSummary": "すでに買い物リストにあります：{{summary}}{{extra}}"
   },
   "pantry": {
     "itemCount_other": "{{count}}個",
@@ -377,7 +379,8 @@
     "amountNote": "分量メモ",
     "amountNotePlaceholder": "例：少々",
     "useQuantity": "数量を使う",
-    "useAmountNote": "メモを使う（例：少々）"
+    "useAmountNote": "メモを使う（例：少々）",
+    "recipeCount_other": "{{count}} 件のレシピ"
   },
   "ai": {
     "title": "AI料理アシスタント",
@@ -446,7 +449,7 @@
     "approvalRetry": "再試行",
     "quotaUpsellGuest": "本日分のゲスト用AIメッセージを使い切りました。無料で新規登録すると続けて使えます。アップグレードすると7日間のProトライアルも始められます。",
     "quotaUpsellGuestCta": "無料で新規登録",
-    "quotaUpsellFree": "本日の無料プランのAI上限に達しました。7日間のProトライアルを始めると、1日150メッセージまで使えます。",
+    "quotaUpsellFree": "今週の無料プランのAI上限（50メッセージ）に達しました。7日間のProトライアルを始めると、週300メッセージまで使えます。",
     "quotaUpsellFreeCta": "7日間のProトライアルを始める",
     "guestApproveTitle": "これらの変更を承認しますか？",
     "guestApprove": "承認",
@@ -526,7 +529,9 @@
     "statusPantryCheck": "パントリーを確認しています…",
     "statusPantryUpdate": "パントリーを更新しています…",
     "statusRecipes": "レシピを探しています…",
-    "statusDefault": "処理しています…"
+    "statusDefault": "処理しています…",
+    "approvalInterrupted": "その承認は完了前に中断されました。再実行はしていません。キッチンを確認し、足りないものがあればもう一度依頼してください。",
+    "changesRejected": "それらの変更は行っていません。"
   },
   "setupGuide": {
     "title": "セットアップガイド",
@@ -616,7 +621,7 @@
       "q2": "SuperCookとの違いは？",
       "a2": "SuperCookは「この食材で何が作れる？」に答えるレシピ検索が得意です。LarderMindはその発想を、キッチン全体の流れの中で実現します。パントリーの継続的な管理、週間の献立、買い物リスト、調理の確認までカバーし、1回きりのレシピ検索にとどまりません。",
       "q3": "無料プランはありますか？",
-      "a3": "はい。無料プランには、パントリー、買い物リスト、カレンダー、1日あたりのAIチャット利用枠が含まれます。いつでもアップグレードでき、7日間のProトライアル後は月額$4.99からAIとアップロードの上限が広がります。",
+      "a3": "はい。無料プランには、パントリー、買い物リスト、カレンダー、週50回のAIチャットが含まれます。いつでもアップグレードでき、7日間のProトライアル後は週300回のAIメッセージと、月額$4.99からのアップロード上限拡大が利用できます。",
       "q4": "どこで使えますか？",
       "a4": "Web、iOS、Androidで使えます。まずはWebで無料登録すれば、同じキッチンをどのデバイスからでも利用できます。"
     },
@@ -703,5 +708,36 @@
       "pasta": "500g",
       "bag": "1袋"
     }
+  },
+  "subscriptionPanel": {
+    "loading": "サブスクリプションを読み込み中…",
+    "loadError": "サブスクリプションの状態を読み込めませんでした。",
+    "paid": "お支払いを確認しました。Proサブスクリプションが有効です。",
+    "paidSoon": "お支払いを確認しました。Proサブスクリプションはまもなく有効になります。",
+    "cancelled": "チェックアウトをキャンセルしました。いつでもここからアップグレードできます。",
+    "portalBack": "請求ポータルから戻りました。プランの状態は以下のとおりです。",
+    "yourPlan": "ご利用中のプラン",
+    "trialActive": "Proトライアル中（{{date}}まで）。",
+    "planActive": "{{plan}} が有効です。",
+    "planActiveUntil": "{{plan}} が有効です（{{date}}まで）。",
+    "freePlan": "現在は無料プランです。いつでもアップグレードして7日間のProトライアルを始められます。",
+    "usageTitle": "今期の利用状況",
+    "aiWeek": "今週のAIメッセージ",
+    "recipesSaved": "保存したレシピ",
+    "uploadsMonth": "今月の画像アップロード",
+    "unlimited": "無制限",
+    "billing": "請求",
+    "billingHint": "お支払い方法の更新、プラン変更、解約はStripeのカスタマーポータルで行えます。",
+    "manage": "請求を管理",
+    "opening": "開いています…",
+    "portalError": "請求ポータルを開けませんでした",
+    "startTrial": "7日間のProトライアルを始める",
+    "trialHint": "Proを7日間無料でお試し。その後は週300回のAIメッセージ、レシピとアップロードは無制限です。",
+    "priceAfter": "トライアル後は月額$4.99または年額$39.99です。",
+    "noWeb": "Webでのお支払いはまだ設定されていません。モバイルアプリで登録するか、サポートにお問い合わせください。",
+    "redirecting": "移動中…",
+    "monthly": "月額で登録 — $4.99",
+    "yearly": "年額で登録 — $39.99",
+    "checkoutError": "チェックアウトを開始できませんでした"
   }
 }

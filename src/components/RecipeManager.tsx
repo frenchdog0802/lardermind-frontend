@@ -7,6 +7,7 @@ import { IngredientEntry, Folder, Recipe } from '../api/types';
 import { ImageUploadApi } from '../api/ImageUploader';
 import { finalizeIngredients, resolveAmount, toNoteRow, toQuantityRow } from '../utils/vagueAmount';
 import { localizeFolderName } from '../utils/backendText';
+import { countInFolder, dedupeRecipes, mergeDuplicateFolders, recipeMatchesQuery } from '../utils/recipeList';
 import { Loading } from './Loading';
 import { UnitSelect, QuantityLabel, preferredUnitForIngredient } from './UnitSelect';
 import { DEFAULT_RECIPE_UNIT, withDisplayedUnits, fromBase, resolveIngredientUnits, resolveSelectedUnit, unitSelectOptions, type MeasurementSystem } from '../utils/units';
@@ -130,6 +131,7 @@ export function RecipeManager({
   const [folders, setFolders] = useState<Folder[]>(savedFolders);
   const [currentFolder, setCurrentFolder] = useState<Folder | null>(null);
   const [showAddFolder, setShowAddFolder] = useState(false);
+  const [folderAlias, setFolderAlias] = useState<Record<string, string>>({});
   const [newFolderName, setNewFolderName] = useState('');
   const [editingFolder, setEditingFolder] = useState<Folder | null>(null);
   const [showFolderActions, setShowFolderActions] = useState<string | null>(null);
@@ -166,7 +168,9 @@ export function RecipeManager({
   }, [storedRecipes]);
 
   useEffect(() => {
-    setFolders(savedFolders);
+    const merged = mergeDuplicateFolders(savedFolders);
+    setFolders(merged.folders);
+    setFolderAlias(merged.alias);
   }, [savedFolders]);
 
   useEffect(() => {
@@ -185,7 +189,7 @@ export function RecipeManager({
     folders.find(folder => folder.name.toLowerCase() === 'uncategorized')?.id ?? '';
 
   const recipeFolderId = (recipe: Recipe) =>
-    recipe.folder_id || uncategorizedFolderId;
+    folderAlias[recipe.folder_id] ?? (recipe.folder_id || uncategorizedFolderId);
 
   const hasRecipeImage = (recipe: Recipe | null | undefined) =>
     Boolean(recipe?.image?.url);
@@ -204,16 +208,14 @@ export function RecipeManager({
   };
 
   const filteredRecipes = useMemo(() => {
-    const q = searchQuery.toLowerCase();
-    return recipes.filter(recipe => {
+    return dedupeRecipes(recipes).filter(recipe => {
       if (currentFolder && recipeFolderId(recipe) !== currentFolder.id) {
         return false;
       }
-      const matchesSearch = recipe.ingredients && recipe.ingredients.some(item => item.name && item.name.toLowerCase().includes(q)) || recipe.meal_name && recipe.meal_name.toLowerCase().includes(q);
-      return matchesSearch;
+      return recipeMatchesQuery(recipe, searchQuery);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- recipeFolderId is a pure helper
-  }, [recipes, currentFolder, searchQuery]);
+  }, [recipes, currentFolder, searchQuery, folderAlias, uncategorizedFolderId]);
 
   // Handle creating a new folder
   const handleCreateFolder = () => {
@@ -515,8 +517,8 @@ export function RecipeManager({
         instructions: splitInstructionSteps(newRecipe.instructions),
         folder_id: newRecipe.folder_id || (currentFolder ? currentFolder.id : uncategorizedFolderId)
       };
+      // addRecipe appends optimistically in the shared store; the effect above mirrors it here.
       addRecipe(recipeToAdd);
-      setRecipes(prev => [...prev, recipeToAdd]);
       setNewRecipe({
         id: '',
         meal_name: '',
@@ -641,8 +643,7 @@ export function RecipeManager({
                     </h3>
                   </div>
                   <p className="text-sm text-muted">
-                    {recipes.filter(r => recipeFolderId(r) === folder.id).length}{' '}
-                    recipes
+                    {t('recipes.recipeCount', { count: countInFolder(recipes, folder.id, recipeFolderId) })}
                   </p>
                 </div>
                 {/* Folder actions */}
@@ -892,7 +893,7 @@ export function RecipeManager({
                         {selectedRecipe.meal_name}
                       </h3>
                       <p className="text-sm text-muted mt-1">
-                        {t('recipes.folder')}: {(folders ?? []).find(f => f.id === recipeFolderId(selectedRecipe))?.name ?? '—'}
+                        {t('recipes.folder')}: {(() => { const n = (folders ?? []).find(f => f.id === recipeFolderId(selectedRecipe))?.name; return n ? localizeFolderName(t, n) : '—'; })()}
                       </p>
                     </div>
                   </div>
@@ -1154,7 +1155,7 @@ export function RecipeManager({
               <h3 className="text-lg font-medium">{t('recipes.deleteCategory')}</h3>
             </div>
             <p className="text-muted mb-2">
-              {t('recipes.deleteCategoryConfirm', { name: folderToDelete?.name })}
+              {t('recipes.deleteCategoryConfirm', { name: folderToDelete ? localizeFolderName(t, folderToDelete.name) : '' })}
             </p>
             <p className="text-muted text-sm mb-6">
               {t('recipes.deleteCategoryNote')}

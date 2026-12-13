@@ -18,12 +18,23 @@ const KEYS: Record<string, string> = {
   'denke über dein essen nach': 'ai.statusThinking',
   '食事について考えています': 'ai.statusThinking',
   'that approval was handled': 'ai.approvalResolved',
+  'that approval expired, so i did not make the changes': 'ai.approvalExpired',
+  'that approval was interrupted before it finished. i did not run it again. check your kitchen and ask again if something is missing': 'ai.approvalInterrupted',
+  'i did not make those changes': 'ai.changesRejected',
 };
 
 export function localizeBackendText(t: T, text: string | undefined | null): string {
   if (!text) return text ?? '';
   const key = KEYS[norm(text)];
-  return key ? t(key) : text;
+  if (key) return t(key);
+  // Stored placeholders can be embedded in a longer message ("…. That approval was handled.").
+  let out = text;
+  for (const [needle, k] of Object.entries(KEYS)) {
+    if (!k.startsWith('ai.approval') && k !== 'ai.changesRejected') continue;
+    const re = new RegExp(`${needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+')}[….]*`, 'i');
+    if (re.test(out)) out = out.replace(re, t(k));
+  }
+  return out;
 }
 
 /** Default recipe folder created by the backend; shown in the UI language. */

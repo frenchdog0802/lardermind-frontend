@@ -168,7 +168,8 @@
     "languageHint": "Wähle die Anzeigesprache der App.",
     "langEn": "English",
     "langZh": "中文",
-    "signOut": "Abmelden"
+    "signOut": "Abmelden",
+    "subscription": "Abo"
   },
   "calendar": {
     "title": "Kochkalender",
@@ -234,7 +235,8 @@
     "nextMonth": "Nächster Monat",
     "deleteRecipeAria": "Rezept löschen",
     "cookHint": "Koch heute etwas Leckeres!",
-    "remove": "Entfernen"
+    "remove": "Entfernen",
+    "onListSummary": "Schon auf deiner Einkaufsliste: {{summary}}{{extra}}"
   },
   "pantry": {
     "itemCount_one": "{{count}} Artikel",
@@ -381,7 +383,9 @@
     "amountNote": "Mengenhinweis",
     "amountNotePlaceholder": "z. B. eine Prise",
     "useQuantity": "Menge verwenden",
-    "useAmountNote": "Hinweis verwenden (z. B. eine Prise)"
+    "useAmountNote": "Hinweis verwenden (z. B. eine Prise)",
+    "recipeCount_one": "{{count}} Rezept",
+    "recipeCount_other": "{{count}} Rezepte"
   },
   "ai": {
     "title": "KI-Kochassistent",
@@ -450,7 +454,7 @@
     "approvalRetry": "Erneut versuchen",
     "quotaUpsellGuest": "Du hast die KI-Nachrichten für Gäste von heute aufgebraucht. Registrier dich kostenlos, um weiterzumachen – beim Upgrade startest du eine 7-tägige Pro-Testphase.",
     "quotaUpsellGuestCta": "Kostenlos registrieren",
-    "quotaUpsellFree": "Du hast das heutige KI-Limit im Free-Tarif erreicht. Starte eine 7-tägige Pro-Testphase mit 150 Nachrichten pro Tag.",
+    "quotaUpsellFree": "Du hast das KI-Limit des Free-Tarifs für diese Woche erreicht (50 Nachrichten). Starte eine 7-tägige Pro-Testphase mit 300 Nachrichten pro Woche.",
     "quotaUpsellFreeCta": "7 Tage Pro testen",
     "guestApproveTitle": "Diese Änderungen genehmigen?",
     "guestApprove": "Genehmigen",
@@ -530,7 +534,9 @@
     "statusPantryCheck": "Prüfe deinen Vorrat…",
     "statusPantryUpdate": "Aktualisiere deinen Vorrat…",
     "statusRecipes": "Durchsuche die Rezepte…",
-    "statusDefault": "Ich arbeite daran…"
+    "statusDefault": "Ich arbeite daran…",
+    "approvalInterrupted": "Diese Freigabe wurde vor dem Abschluss unterbrochen. Ich habe sie nicht erneut ausgeführt. Prüfe deine Küche und frage erneut, falls etwas fehlt.",
+    "changesRejected": "Ich habe diese Änderungen nicht vorgenommen."
   },
   "setupGuide": {
     "title": "Einrichtungsassistent",
@@ -707,5 +713,36 @@
       "pasta": "500g",
       "bag": "1 Beutel"
     }
+  },
+  "subscriptionPanel": {
+    "loading": "Abo wird geladen…",
+    "loadError": "Abo-Status konnte nicht geladen werden.",
+    "paid": "Zahlung erhalten. Dein Pro-Abo ist aktiv.",
+    "paidSoon": "Zahlung erhalten. Dein Pro-Abo wird in Kürze aktiviert.",
+    "cancelled": "Der Checkout wurde abgebrochen. Du kannst jederzeit von hier aus upgraden.",
+    "portalBack": "Zurück vom Abrechnungsportal. Dein Tarifstatus steht unten.",
+    "yourPlan": "Dein Tarif",
+    "trialActive": "Pro-Testphase aktiv bis {{date}}.",
+    "planActive": "{{plan}} aktiv.",
+    "planActiveUntil": "{{plan}} aktiv bis {{date}}.",
+    "freePlan": "Du nutzt den Free-Tarif. Du kannst jederzeit mit einer 7-tägigen Pro-Testphase upgraden.",
+    "usageTitle": "Nutzung in diesem Zeitraum",
+    "aiWeek": "KI-Nachrichten diese Woche",
+    "recipesSaved": "Gespeicherte Rezepte",
+    "uploadsMonth": "Bild-Uploads diesen Monat",
+    "unlimited": "Unbegrenzt",
+    "billing": "Abrechnung",
+    "billingHint": "Zahlungsmethode ändern, Tarif wechseln oder kündigen im Stripe-Kundenportal.",
+    "manage": "Abrechnung verwalten",
+    "opening": "Wird geöffnet…",
+    "portalError": "Abrechnungsportal konnte nicht geöffnet werden",
+    "startTrial": "Starte deine 7-tägige Pro-Testphase",
+    "trialHint": "Teste Pro 7 Tage kostenlos – danach 300 KI-Nachrichten pro Woche sowie unbegrenzt Rezepte und Uploads.",
+    "priceAfter": "Danach 4,99 $/Monat oder 39,99 $/Jahr.",
+    "noWeb": "Web-Checkout ist noch nicht eingerichtet. Abonniere in der mobilen App oder wende dich an den Support.",
+    "redirecting": "Weiterleitung…",
+    "monthly": "Monatlich abonnieren — 4,99 $",
+    "yearly": "Jährlich abonnieren — 39,99 $",
+    "checkoutError": "Checkout konnte nicht gestartet werden"
   }
 }

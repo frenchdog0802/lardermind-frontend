@@ -946,6 +946,9 @@ export function AICookingAssistant({
         ...settleStaleInterrupts(prev, false, t('ai.approvalResolved')),
         ...additions,
       ]);
+      // The result is on screen: drop "Applying…" now instead of after the follow-up refreshes.
+      resumeLock.current = false;
+      setResumeInFlight(false);
       if (finalized.type && finalized.type !== 'text' && finalized.type !== 'error' && finalized.type !== 'interrupt') {
         await refreshAfterAgentAction(finalized.type);
       }

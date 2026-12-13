@@ -172,7 +172,7 @@ export function Settings({
                 onClick={() => setActiveTab('subscription')}
               >
                 <CrownIcon size={18} className="mr-2" />
-                Subscription
+                {t('settings.subscription')}
               </button>
               <button
                 className={`px-6 py-4 text-sm font-medium flex items-center ${tabClass('appearance')}`}

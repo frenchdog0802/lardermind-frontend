@@ -74,3 +74,14 @@ describe('form helpers', () => {
     assert.deepEqual(row, { name: 'salt', quantity: 1, unit: 'g' });
   });
 });
+
+import { cleanIngredientName as cleanName, splitNameSuffix as splitSuffix } from './vagueAmount.ts';
+describe('idempotent suffix strip', () => {
+  it('removes every repeated full/half width suffix', () => {
+    assert.deepEqual(splitSuffix('鹽（一小撮）（一小撮）（一小撮）'), { name: '鹽', note: '一小撮' });
+    assert.deepEqual(splitSuffix('black pepper (a pinch) (a pinch)'), { name: 'black pepper', note: 'a pinch' });
+    assert.deepEqual(splitSuffix('蒜（少許） (適量)'), { name: '蒜', note: '少許' });
+    assert.equal(cleanName(cleanName('鹽（一小撮）（一小撮）')), '鹽');
+    assert.equal(cleanName('Tomato'), 'Tomato');
+  });
+});

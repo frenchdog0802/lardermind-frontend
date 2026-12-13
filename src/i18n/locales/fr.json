@@ -168,7 +168,8 @@
     "languageHint": "Choisis la langue d’affichage de l’app.",
     "langEn": "English",
     "langZh": "中文",
-    "signOut": "Se déconnecter"
+    "signOut": "Se déconnecter",
+    "subscription": "Abonnement"
   },
   "calendar": {
     "title": "Calendrier de cuisine",
@@ -234,7 +235,8 @@
     "nextMonth": "Mois suivant",
     "deleteRecipeAria": "Supprimer la recette",
     "cookHint": "Cuisine quelque chose de délicieux aujourd’hui !",
-    "remove": "Retirer"
+    "remove": "Retirer",
+    "onListSummary": "Déjà sur ta liste de courses : {{summary}}{{extra}}"
   },
   "pantry": {
     "itemCount_one": "{{count}} article",
@@ -381,7 +383,10 @@
     "amountNote": "Note de quantité",
     "amountNotePlaceholder": "ex. une pincée",
     "useQuantity": "Utiliser une quantité",
-    "useAmountNote": "Utiliser une note (ex. une pincée)"
+    "useAmountNote": "Utiliser une note (ex. une pincée)",
+    "recipeCount_one": "{{count}} recette",
+    "recipeCount_other": "{{count}} recettes",
+    "recipeCount_many": "{{count}} recettes"
   },
   "ai": {
     "title": "Assistant culinaire IA",
@@ -450,7 +455,7 @@
     "approvalRetry": "Réessayer",
     "quotaUpsellGuest": "Tu as utilisé tes messages IA d’invité du jour. Inscris-toi gratuitement pour continuer, et profite de 7 jours d’essai Pro quand tu passeras à l’offre supérieure.",
     "quotaUpsellGuestCta": "S’inscrire gratuitement",
-    "quotaUpsellFree": "Tu as atteint la limite IA du forfait Gratuit pour aujourd’hui. Lance un essai Pro de 7 jours pour 150 messages par jour.",
+    "quotaUpsellFree": "Tu as atteint la limite IA du forfait Gratuit pour cette semaine (50 messages). Lance un essai Pro de 7 jours pour 300 messages par semaine.",
     "quotaUpsellFreeCta": "Démarrer l’essai Pro de 7 jours",
     "guestApproveTitle": "Valider ces modifications ?",
     "guestApprove": "Valider",
@@ -530,7 +535,9 @@
     "statusPantryCheck": "Je regarde ton garde-manger…",
     "statusPantryUpdate": "Mise à jour du garde-manger…",
     "statusRecipes": "Je parcours les recettes…",
-    "statusDefault": "J'y travaille…"
+    "statusDefault": "J'y travaille…",
+    "approvalInterrupted": "Cette approbation a été interrompue avant la fin. Je ne l'ai pas relancée. Vérifie ta cuisine et redemande si quelque chose manque.",
+    "changesRejected": "Je n'ai pas effectué ces modifications."
   },
   "setupGuide": {
     "title": "Guide de démarrage",
@@ -707,5 +714,36 @@
       "pasta": "500 g",
       "bag": "1 sachet"
     }
+  },
+  "subscriptionPanel": {
+    "loading": "Chargement de l’abonnement…",
+    "loadError": "Impossible de charger l’état de l’abonnement.",
+    "paid": "Paiement reçu. Ton abonnement Pro est actif.",
+    "paidSoon": "Paiement reçu. Ton abonnement Pro va bientôt s’activer.",
+    "cancelled": "Le paiement a été annulé. Tu peux passer à Pro quand tu veux depuis ici.",
+    "portalBack": "De retour du portail de facturation. L’état de ton forfait est affiché ci-dessous.",
+    "yourPlan": "Ton forfait",
+    "trialActive": "Essai Pro actif jusqu’au {{date}}.",
+    "planActive": "{{plan}} actif.",
+    "planActiveUntil": "{{plan}} actif jusqu’au {{date}}.",
+    "freePlan": "Tu es sur le forfait Gratuit. Passe à Pro quand tu veux avec 7 jours d’essai.",
+    "usageTitle": "Utilisation sur la période",
+    "aiWeek": "Messages IA cette semaine",
+    "recipesSaved": "Recettes enregistrées",
+    "uploadsMonth": "Images envoyées ce mois-ci",
+    "unlimited": "Illimité",
+    "billing": "Facturation",
+    "billingHint": "Mets à jour ton moyen de paiement, change de forfait ou résilie depuis le portail client Stripe.",
+    "manage": "Gérer la facturation",
+    "opening": "Ouverture…",
+    "portalError": "Impossible d’ouvrir le portail de facturation",
+    "startTrial": "Commence ton essai Pro de 7 jours",
+    "trialHint": "Essaie Pro gratuitement 7 jours, puis 300 messages IA par semaine et recettes et envois illimités.",
+    "priceAfter": "4,99 $/mois ou 39,99 $/an après l’essai.",
+    "noWeb": "Le paiement sur le web n’est pas encore configuré. Abonne-toi depuis l’appli mobile ou contacte le support.",
+    "redirecting": "Redirection…",
+    "monthly": "S’abonner au mois — 4,99 $",
+    "yearly": "S’abonner à l’année — 39,99 $",
+    "checkoutError": "Impossible de démarrer le paiement"
   }
 }

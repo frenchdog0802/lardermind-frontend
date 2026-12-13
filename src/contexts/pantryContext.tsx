@@ -382,6 +382,7 @@ export function PantryProvider({
     // temporary recipe for optimistic UI
     const tempRecipe: Recipe = {
       ...recipe,
+      id: recipe.id || `tmp-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       instructions: normalizeInstructions(recipe.instructions),
       image: normalizeRecipeImage(recipe.image) as Recipe['image'],
     };
@@ -398,8 +399,11 @@ export function PantryProvider({
         const savedRecipe = normalizeRecipe(payload);
 
         // replace temp with the one from backend
+        // (if a refetch already delivered the saved row, just drop the temp copy)
         setRecipes(prev =>
-          prev.map(r => (r.id === tempRecipe.id ? savedRecipe : r))
+          prev.some(r => r.id === savedRecipe.id)
+            ? prev.filter(r => r.id !== tempRecipe.id)
+            : prev.map(r => (r.id === tempRecipe.id ? savedRecipe : r))
         );
       }
     } catch (err) {

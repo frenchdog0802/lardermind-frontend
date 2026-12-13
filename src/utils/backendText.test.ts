@@ -33,3 +33,10 @@ describe('status + folder text', () => {
     assert.equal(localizeFolderName(t, 'Desserts'), 'Desserts');
   });
 });
+
+describe('embedded approval placeholders', () => {
+  it('localizes a stored placeholder inside a longer message', () => {
+    assert.equal(localizeBackendText(t, 'Done. That approval was handled.'), 'Done. T:ai.approvalResolved');
+    assert.equal(localizeBackendText(t, 'I did not make those changes.'), 'T:ai.changesRejected');
+  });
+});
