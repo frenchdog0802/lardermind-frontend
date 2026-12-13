@@ -414,6 +414,9 @@
     "approvalInvalid": "これらの変更を適用できませんでした。もう一度お願いします。",
     "approvalNone": "承認待ちの項目はありません。",
     "approvalResolved": "この承認は処理済みです。",
+    "sessionTitleApproved": "承認されたキッチンの更新",
+    "sessionTitleRejected": "却下されたキッチンの更新",
+    "statusThinking": "食事について考えています…",
     "shoppingNothingToAdd": "追加するものはありません。パントリーと買い物リストで、この献立はすでにまかなえています。",
     "pantryAddedItems": "{{count}}件をパントリーに追加しました",
     "multiAction": {

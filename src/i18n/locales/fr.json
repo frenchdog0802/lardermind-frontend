@@ -417,6 +417,9 @@
     "approvalInvalid": "Ces modifications n’ont pas pu être appliquées. Redemande.",
     "approvalNone": "Rien n’est en attente de validation.",
     "approvalResolved": "Cette validation a déjà été traitée.",
+    "sessionTitleApproved": "Mises à jour de cuisine approuvées",
+    "sessionTitleRejected": "Mises à jour de cuisine refusées",
+    "statusThinking": "Je réfléchis à votre repas…",
     "shoppingNothingToAdd": "Rien à ajouter : ton garde-manger et ta liste de courses couvrent déjà ce plan.",
     "pantryAddedItems": "{{count}} article(s) ajouté(s) au garde-manger",
     "multiAction": {

@@ -414,6 +414,9 @@
     "approvalInvalid": "這些變更無法套用，請再問一次。",
     "approvalNone": "目前沒有待確認的操作。",
     "approvalResolved": "這項確認已處理完成。",
+    "sessionTitleApproved": "已核准的廚房更新",
+    "sessionTitleRejected": "已拒絕的廚房更新",
+    "statusThinking": "正在思考你的餐點…",
     "shoppingNothingToAdd": "沒有需要新增的項目：庫存與購物清單已涵蓋這份計畫。",
     "pantryAddedItems": "已將 {{count}} 項加入庫存",
     "multiAction": {

@@ -799,7 +799,7 @@ export function RecipeManager({
                       </button>
                     </div>
                     {selectedRecipe.ingredients.map((item: any, index: number) => <div key={index} className="flex gap-1.5 items-center mb-2">
-                      <div className="flex-1 min-w-0 relative" ref={activeItemIndex === index ? ingredientDropdownRef : null}>
+                      <div className={`flex-1 min-w-0 relative ${showIngredientDropdown && activeItemIndex === index ? 'z-40' : ''}`} ref={activeItemIndex === index ? ingredientDropdownRef : null}>
                         <div className="relative">
                           <input type="text" value={item.name} onChange={e => {
                             handleUpdateRecipeItem(index, 'name', e.target.value);
@@ -810,12 +810,12 @@ export function RecipeManager({
                             setActiveItemIndex(index);
                             setShowIngredientDropdown(true);
                             setItemSearchQuery(item.name);
-                          }} placeholder={selectedRecipe ? 'Search ingredient...' : 'Search item...'} className="w-full p-2 pr-8 text-sm border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-herb/30" />
+                          }} onBlur={() => setShowIngredientDropdown(false)} onKeyDown={e => { if (e.key === 'Escape') setShowIngredientDropdown(false); }} placeholder={selectedRecipe ? 'Search ingredient...' : 'Search item...'} className="w-full p-2 pr-8 text-sm border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-herb/30" />
                           <SearchIcon size={14} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
                         </div>
 
                         {/* Dropdown Menu */}
-                        {showIngredientDropdown && activeItemIndex === index && <div className="absolute z-30 w-full mt-1 bg-surface border border-line rounded-lg shadow-lg max-h-48 overflow-y-auto">
+                        {showIngredientDropdown && activeItemIndex === index && <div className="absolute left-0 top-full z-50 w-full mt-1 bg-surface border border-line rounded-lg shadow-xl max-h-48 overflow-y-auto">
                           {getFilteredPantryItems(itemSearchQuery).length > 0 ? getFilteredPantryItems(itemSearchQuery).map(pantryItem => <button key={pantryItem.id || pantryItem.name} type="button" onMouseDown={e => {
                             e.preventDefault();
                             handleSelectIngredient(pantryItem, index);
@@ -1015,7 +1015,7 @@ export function RecipeManager({
                   </div>
                   {newRecipe.ingredients.map((item, index) => <div key={index} className="flex gap-2 items-center mb-2">
                     {/* Searchable Ingredient Input */}
-                    <div className="flex-1 min-w-0 relative" ref={activeItemIndex === index ? ingredientDropdownRef : null}>
+                    <div className={`flex-1 min-w-0 relative ${showIngredientDropdown && activeItemIndex === index ? 'z-40' : ''}`} ref={activeItemIndex === index ? ingredientDropdownRef : null}>
                       <div className="relative">
                         <input type="text" value={item.name} onChange={e => {
                           handleUpdateRecipeItem(index, 'name', e.target.value);
@@ -1026,12 +1026,12 @@ export function RecipeManager({
                           setActiveItemIndex(index);
                           setShowIngredientDropdown(true);
                           setItemSearchQuery(item.name);
-                        }} placeholder="Search item..." className="w-full p-2 pr-8 text-sm border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-herb/30" />
+                        }} onBlur={() => setShowIngredientDropdown(false)} onKeyDown={e => { if (e.key === 'Escape') setShowIngredientDropdown(false); }} placeholder="Search item..." className="w-full p-2 pr-8 text-sm border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-herb/30" />
                         <SearchIcon size={14} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
                       </div>
 
                       {/* Dropdown Menu */}
-                      {showIngredientDropdown && activeItemIndex === index && <div className="absolute z-30 w-full mt-1 bg-surface border border-line rounded-lg shadow-lg max-h-48 overflow-y-auto">
+                      {showIngredientDropdown && activeItemIndex === index && <div className="absolute left-0 top-full z-50 w-full mt-1 bg-surface border border-line rounded-lg shadow-xl max-h-48 overflow-y-auto">
                         {getFilteredPantryItems(itemSearchQuery).length > 0 ? getFilteredPantryItems(itemSearchQuery).map(pantryItem => <button key={pantryItem.id || pantryItem.name} type="button" onMouseDown={e => {
                           e.preventDefault();
                           handleSelectIngredient(pantryItem, index);

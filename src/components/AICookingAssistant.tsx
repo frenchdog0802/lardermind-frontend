@@ -14,6 +14,7 @@ import { splitInstructionSteps } from '../utils/recipeSteps';
 import { ShoppingCartIcon, ChevronRightIcon, XIcon, PlusCircleIcon } from 'lucide-react';
 import { usePantry } from '../contexts/pantryContext';
 import { chatSessionsStore } from '../utils/chatSessionsStore';
+import { localizeBackendText } from '../utils/backendText';
 import { mergeStreamedFinal } from '../api/streamMerge';
 import { chatApi, ChatResponse, HistoryMessage, PendingToolSummary } from '../api/chat';
 import { classifyChatResume, readInterruptId } from '../api/resumeOutcome';
@@ -248,7 +249,7 @@ export function AICookingAssistant({
   const chatBodyMode = resolveChatBodyMode(isBootstrapping, messages.length);
   const headerTitle = resolveChatHeaderIsNewChat(isBootstrapping, messages.length)
     ? t('nav.newChat')
-    : sessions.find((s) => s.id === activeSessionId)?.title?.trim() || t('nav.aiChat');
+    : localizeBackendText(t, sessions.find((s) => s.id === activeSessionId)?.title?.trim()) || t('nav.aiChat');
 
   // Load sessions + history on mount
   useEffect(() => {
@@ -595,7 +596,7 @@ export function AICookingAssistant({
         <p className="text-sm font-medium text-ink">{t('ai.approveTitle')}</p>
         <ul className="mt-2 space-y-1 text-xs text-muted">
           {pendingApproval.pendingTools.map((tool, index) => (
-            <li key={`${tool.name}-${index}`}>
+            <li className="break-words whitespace-pre-line" key={`${tool.name}-${index}`}>
               <span className="font-medium text-ink">{t(approvalToolTitleKey(tool.name))}</span>
               {tool.argsSummary ? ` — ${tool.argsSummary}` : ''}
             </li>
@@ -1317,7 +1318,7 @@ export function AICookingAssistant({
                             <span className="w-2 h-2 rounded-full bg-muted/70 animate-typing-dot [animation-delay:240ms]" />
                           </div>
                           {message.statusText && (
-                            <p className="text-xs text-muted">{message.statusText}</p>
+                            <p className="text-xs text-muted">{localizeBackendText(t, message.statusText)}</p>
                           )}
                         </div>
                       ) : (
@@ -1325,13 +1326,13 @@ export function AICookingAssistant({
                           <Suspense
                             fallback={
                               <ChatMessageFallback
-                                content={message.content}
+                                content={localizeBackendText(t, message.content)}
                                 variant={message.role === 'user' ? 'user' : 'assistant'}
                               />
                             }
                           >
                             <ChatMessageContent
-                              content={message.content}
+                              content={localizeBackendText(t, message.content)}
                               variant={message.role === 'user' ? 'user' : 'assistant'}
                             />
                           </Suspense>
@@ -1342,7 +1343,7 @@ export function AICookingAssistant({
                             />
                           )}
                           {message.streaming && message.statusText && (
-                            <p className="mt-2 text-xs text-muted">{message.statusText}</p>
+                            <p className="mt-2 text-xs text-muted">{localizeBackendText(t, message.statusText)}</p>
                           )}
                           {message.type === 'quota_upsell' && onViewSubscription ? (
                             <button

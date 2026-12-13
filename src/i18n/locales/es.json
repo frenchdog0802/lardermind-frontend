@@ -417,6 +417,9 @@
     "approvalInvalid": "No se pudieron aplicar esos cambios. Pregunta de nuevo.",
     "approvalNone": "No hay nada pendiente de aprobación.",
     "approvalResolved": "Esa aprobación ya se resolvió.",
+    "sessionTitleApproved": "Actualizaciones de cocina aprobadas",
+    "sessionTitleRejected": "Actualizaciones de cocina rechazadas",
+    "statusThinking": "Pensando en tu comida…",
     "shoppingNothingToAdd": "No hay nada que agregar: tu despensa y tu lista de compras ya cubren este plan.",
     "pantryAddedItems": "Se agregaron {{count}} artículo(s) a la despensa",
     "multiAction": {

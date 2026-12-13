@@ -417,6 +417,9 @@
     "approvalInvalid": "Those changes could not be applied. Ask again.",
     "approvalNone": "There is nothing waiting for approval.",
     "approvalResolved": "That approval was handled.",
+    "sessionTitleApproved": "Approved kitchen updates",
+    "sessionTitleRejected": "Rejected kitchen updates",
+    "statusThinking": "Thinking about your meal…",
     "shoppingNothingToAdd": "Nothing to add: your pantry and shopping list already cover this plan.",
     "pantryAddedItems": "Added {{count}} item(s) to pantry",
     "multiAction": {

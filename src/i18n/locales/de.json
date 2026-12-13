@@ -417,6 +417,9 @@
     "approvalInvalid": "Diese Änderungen konnten nicht angewendet werden. Frag noch einmal.",
     "approvalNone": "Es wartet nichts auf Genehmigung.",
     "approvalResolved": "Diese Genehmigung wurde bereits bearbeitet.",
+    "sessionTitleApproved": "Genehmigte Küchen-Updates",
+    "sessionTitleRejected": "Abgelehnte Küchen-Updates",
+    "statusThinking": "Ich denke über deine Mahlzeit nach…",
     "shoppingNothingToAdd": "Nichts hinzuzufügen: Dein Vorrat und deine Einkaufsliste decken diesen Plan schon ab.",
     "pantryAddedItems": "{{count}} Artikel zum Vorrat hinzugefügt",
     "multiAction": {
