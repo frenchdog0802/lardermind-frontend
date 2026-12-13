@@ -318,6 +318,12 @@ export function Calendar({
     const extra = shortages.length > 3 ? ` +${shortages.length - 3}` : '';
     return { summary, extra };
   };
+  // Banner lists names only: quantities summed over several meals can't be reconciled with the
+  // shopping list (which merges against pantry stock server-side), so we don't show a number.
+  const formatShortageNames = (shortages: MealConfirmShortage[]) => ({
+    summary: shortages.slice(0, 3).map((s) => s.name).join('; '),
+    extra: shortages.length > 3 ? ` +${shortages.length - 3}` : '',
+  });
   // Get cooking history for selected date
   // Cooking history for the selected date, grouped by meal type (memoised).
   const selectedDayMeals = useMemo(
@@ -701,13 +707,13 @@ export function Calendar({
           </div>
           {isInitialLoading ? <Loading compact /> : viewMode === 'calendar' && <>
             <div className="flex justify-between items-center">
-              <button onClick={previousMonth} className="p-2 rounded-xl hover:bg-linen text-ink active:bg-sage/40 transition-colors" aria-label="Previous month">
+              <button onClick={previousMonth} className="p-2 rounded-xl hover:bg-linen text-ink active:bg-sage/40 transition-colors" aria-label={t('calendar.prevMonth')}>
                 <ChevronLeftIcon size={20} />
               </button>
               <h2 className="text-base font-semibold text-ink">
                 {monthNames[currentMonth]} {currentYear}
               </h2>
-              <button onClick={nextMonth} className="p-2 rounded-xl hover:bg-linen text-ink active:bg-sage/40 transition-colors" aria-label="Next month">
+              <button onClick={nextMonth} className="p-2 rounded-xl hover:bg-linen text-ink active:bg-sage/40 transition-colors" aria-label={t('calendar.nextMonth')}>
                 <ChevronRightIcon size={20} />
               </button>
             </div>
@@ -809,7 +815,7 @@ export function Calendar({
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3 py-2.5">
                 <p className="text-xs text-muted min-w-0 flex-1">
                   {(() => {
-                    const { summary, extra } = formatShortageSummary(weekShortages);
+                    const { summary, extra } = formatShortageNames(weekShortages);
                     if (!shortageRange) return t('calendar.missingSummary', { summary, extra });
                     const range = shortageRangeLabel(shortageRange.from, shortageRange.to, {
                       relative: key => t(`common.${key}`),
@@ -1084,7 +1090,7 @@ export function Calendar({
                                 </button>
                               </>
                             )}
-                            <button onClick={() => handleDeleteRecipe(item)} className="p-1.5 rounded-full hover:bg-sage active:bg-sage text-herb transition-colors" aria-label="Delete recipe">
+                            <button onClick={() => handleDeleteRecipe(item)} className="p-1.5 rounded-full hover:bg-sage active:bg-sage text-herb transition-colors" aria-label={t('calendar.deleteRecipeAria')}>
                               <TrashIcon size={16} />
                             </button>
                           </div>
@@ -1192,7 +1198,7 @@ export function Calendar({
                       setSearchQuery(e.target.value);
                       setIsDropdownOpen(true);
                       setSelectedRecipeId('');
-                    }} onClick={() => setIsDropdownOpen(true)} placeholder="Search for a recipe..." className="w-full pl-10 pr-10 py-3 border border-line rounded-xl focus:outline-none focus:ring-2 focus:ring-herb/30 focus:border-transparent" />
+                    }} onClick={() => setIsDropdownOpen(true)} placeholder={t('calendar.searchForRecipe')} className="w-full pl-10 pr-10 py-3 border border-line rounded-xl focus:outline-none focus:ring-2 focus:ring-herb/30 focus:border-transparent" />
                     <div className="absolute inset-y-0 right-0 pr-3 flex items-center">
                       <ChevronDownIcon size={16} className="text-muted cursor-pointer" onClick={() => setIsDropdownOpen(!isDropdownOpen)} />
                     </div>
@@ -1201,19 +1207,19 @@ export function Calendar({
                     {filteredRecipes.length > 0 ? filteredRecipes.map(recipe => <div key={recipe.id} className="px-4 py-2 hover:bg-sage/50 cursor-pointer text-ink" onClick={() => handleSelectRecipe(recipe.id)}>
                       {recipe ? <div className="flex items-center">
                         <span>{recipe.meal_name}</span>
-                      </div> : <div className="text-muted">Unknown Recipe</div>}
+                      </div> : <div className="text-muted">{t('calendar.unknownRecipe')}</div>}
                     </div>) : <div className="px-4 py-3 text-muted text-center">
-                      No recipes found
+                      {t('calendar.noRecipesFound')}
                     </div>}
                   </div>}
                 </div>
               </div>
               <div className="flex gap-2 pt-2">
                 <button onClick={() => setShowAddRecipeModal(false)} className="w-1/2 bg-sage/40 text-ink py-2.5 rounded-xl font-medium text-sm hover:bg-sage/60 active:bg-sage transition-colors">
-                  Cancel
+                  {t('common.cancel')}
                 </button>
                 <button onClick={handleSaveRecipe} disabled={!selectedRecipeId} className={`w-1/2 py-2.5 rounded-xl font-medium text-sm transition-colors ${selectedRecipeId ? 'bg-herb text-white hover:bg-herb active:bg-herb-deep shadow-sm' : 'bg-sage/60 text-muted cursor-not-allowed'}`}>
-                  Add
+                  {t('common.add')}
                 </button>
               </div>
             </div>
@@ -1255,7 +1261,7 @@ export function Calendar({
               <button onClick={() => {
                 setShowRecipeDetailModal(false);
                 setSelectedRecipeForDetail(null);
-              }} className="p-2 rounded-full hover:bg-sage/50 active:bg-sage/60 flex-shrink-0" aria-label="Close">
+              }} className="p-2 rounded-full hover:bg-sage/50 active:bg-sage/60 flex-shrink-0" aria-label={t('common.close')}>
                 <XIcon size={24} className="text-muted" />
               </button>
             </div>
@@ -1275,7 +1281,7 @@ export function Calendar({
               <div>
                 <h3 className="text-lg font-semibold text-ink mb-4 flex items-center">
                   <PackageIcon size={20} className="mr-2 text-herb" />
-                  Ingredients
+                  {t('calendar.ingredients')}
                 </h3>
                 <div className="bg-linen rounded-xl p-4 space-y-3">
                   {(selectedRecipeForDetail.ingredients?.length ?? 0) > 0 ? (
@@ -1295,14 +1301,14 @@ export function Calendar({
                       </div>
                     ))
                   ) : (
-                    <p className="text-sm text-muted">No ingredients listed for this recipe.</p>
+                    <p className="text-sm text-muted">{t('calendar.noIngredientsListed')}</p>
                   )}
                 </div>
               </div>
 
               {/* Instructions */}
               <div>
-                <h3 className="text-lg font-semibold text-ink mb-4">Instructions</h3>
+                <h3 className="text-lg font-semibold text-ink mb-4">{t('calendar.instructions')}</h3>
                 {(selectedRecipeForDetail.instructions?.length ?? 0) > 0 ? (
                   <ol className="space-y-3">
                     {splitInstructionSteps(selectedRecipeForDetail.instructions).map((step, index) => (
@@ -1315,7 +1321,7 @@ export function Calendar({
                     ))}
                   </ol>
                 ) : (
-                  <p className="text-sm text-muted">No instructions available for this recipe.</p>
+                  <p className="text-sm text-muted">{t('calendar.noInstructionsAvailable')}</p>
                 )}
               </div>
             </div>
@@ -1327,7 +1333,7 @@ export function Calendar({
               setShowRecipeDetailModal(false);
               setSelectedRecipeForDetail(null);
             }} className="w-full bg-sage/40 hover:bg-sage/60 active:bg-sage text-ink font-medium py-3 rounded-xl transition-colors">
-              Close
+              {t('common.close')}
             </button>
           </div>
         </div>
