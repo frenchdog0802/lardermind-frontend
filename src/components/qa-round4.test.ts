@@ -21,7 +21,7 @@ describe('recipe form unit dropdown', () => {
   it('RecipeManager does not restrict UnitSelect by kind or system', () => {
     const src = read('src/components/RecipeManager.tsx');
     const blocks = src.match(/<UnitSelect[\s\S]*?\/>/g) ?? [];
-    assert.ok(blocks.length >= 2);
+    assert.ok(blocks.length >= 1); // add + edit forms share renderAmountFields
     for (const b of blocks) {
       assert.doesNotMatch(b, /kind=/);
       assert.doesNotMatch(b, /preferSystemUnits/);

@@ -114,3 +114,15 @@ describe('mergeShoppingWrite', () => {
         assert.deepEqual(merged, { action: 'conflict', item: current });
     });
 });
+
+import { parseShoppingListItem as parseVague, shoppingCreateBody as createVague } from './shoppingSync.ts';
+import { it as itVague } from 'node:test';
+import assert2 from 'node:assert/strict';
+itVague('shopping rows keep amount_note from top level or details and send it back', () => {
+    const top = parseVague({ id: '1', name: 'salt', quantity: 0, unit: '', amount_note: '少許' });
+    assert2.equal(top?.amount_note, '少許');
+    const nested = parseVague({ id: '2', name: 'salt', details: { quantity: 0, unit: '', amount_note: 'a pinch' } });
+    assert2.equal(nested?.amount_note, 'a pinch');
+    assert2.equal(parseVague({ id: '3', name: 'milk', quantity: 1, unit: 'l' })?.amount_note, undefined);
+    assert2.deepEqual(createVague({ name: 'salt', quantity: 0, unit: '', amount_note: '少許' }).details.amount_note, '少許');
+});

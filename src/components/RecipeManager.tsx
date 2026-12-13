@@ -1,10 +1,12 @@
 import React, { memo, useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { splitInstructionSteps } from '../utils/recipeSteps';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeftIcon, PlusIcon, TrashIcon, SearchIcon, EditIcon, XIcon, ImageIcon, FolderIcon, ChevronRightIcon, HomeIcon, MoreVerticalIcon, FolderPlusIcon, PencilIcon, AlertCircleIcon } from 'lucide-react';
+import { ArrowLeftIcon, PlusIcon, TrashIcon, SearchIcon, EditIcon, XIcon, ImageIcon, FolderIcon, ChevronRightIcon, HomeIcon, MoreVerticalIcon, FolderPlusIcon, PencilIcon, AlertCircleIcon, HashIcon, StickyNoteIcon } from 'lucide-react';
 import { usePantry } from '../contexts/pantryContext';
 import { IngredientEntry, Folder, Recipe } from '../api/types';
 import { ImageUploadApi } from '../api/ImageUploader';
+import { finalizeIngredients, resolveAmount, toNoteRow, toQuantityRow } from '../utils/vagueAmount';
+import { localizeFolderName } from '../utils/backendText';
 import { Loading } from './Loading';
 import { UnitSelect, QuantityLabel, preferredUnitForIngredient } from './UnitSelect';
 import { DEFAULT_RECIPE_UNIT, withDisplayedUnits, fromBase, resolveIngredientUnits, resolveSelectedUnit, unitSelectOptions, type MeasurementSystem } from '../utils/units';
@@ -266,6 +268,7 @@ export function RecipeManager({
   const toEditRecipe = useCallback((recipe: Recipe): Recipe => ({
     ...recipe,
     ingredients: recipe.ingredients.map(item => {
+      if (resolveAmount(item).vague) return toNoteRow(item);
       // Recipe rows store quantity in their own `unit`; show exactly that, never a
       // unit guessed from ingredient hints (which made every row default to "g").
       if (item.unit && item.unit.trim()) {
@@ -417,6 +420,36 @@ export function RecipeManager({
     }
   };
 
+  const handleToggleAmountMode = (index: number, toNote: boolean) => {
+    const list = isEditing && selectedRecipe ? selectedRecipe.ingredients : newRecipe.ingredients;
+    const updated = [...list];
+    updated[index] = toNote ? toNoteRow(updated[index]) : toQuantityRow(updated[index], DEFAULT_RECIPE_UNIT);
+    if (isEditing && selectedRecipe) setSelectedRecipe({ ...selectedRecipe, ingredients: updated });
+    else setNewRecipe({ ...newRecipe, ingredients: updated });
+  };
+
+  const renderAmountFields = (item: Recipe['ingredients'][number], index: number, compact: boolean) => item.amount_note !== undefined ? (
+    <>
+      <input type="text" value={item.amount_note} onChange={e => handleUpdateRecipeItem(index, 'amount_note', e.target.value)} placeholder={t('recipes.amountNotePlaceholder')} aria-label={t('recipes.amountNote')} className={`${compact ? 'w-24 text-sm' : 'w-24'} p-2 border border-line rounded-lg`} />
+      <button type="button" onClick={() => handleToggleAmountMode(index, false)} className="p-1 rounded-full hover:bg-sage/50 text-herb" title={t('recipes.useQuantity')} aria-label={t('recipes.useQuantity')}>
+        <HashIcon size={16} />
+      </button>
+    </>
+  ) : (
+    <>
+      <input type="number" min="0.1" step="any" value={item.quantity} onChange={e => handleUpdateRecipeItem(index, 'quantity', e.target.value)} className={`${compact ? 'w-14 text-sm' : 'w-14'} p-2 border border-line rounded-lg`} />
+      <UnitSelect
+        value={item.unit}
+        onChange={unit => handleUpdateRecipeItem(index, 'unit', unit)}
+        measurementSystem={measurementSystem}
+        className={`${compact ? 'w-16 text-sm' : 'w-[4.5rem]'} p-2 border border-line rounded-lg bg-surface`}
+      />
+      <button type="button" onClick={() => handleToggleAmountMode(index, true)} className="p-1 rounded-full hover:bg-sage/50 text-muted" title={t('recipes.useAmountNote')} aria-label={t('recipes.useAmountNote')}>
+        <StickyNoteIcon size={16} />
+      </button>
+    </>
+  );
+
   // Add a new item to the Recipe
   const handleAddRecipeItem = () => {
     if (isEditing && selectedRecipe) {
@@ -465,7 +498,7 @@ export function RecipeManager({
         setNewRecipeError(t('recipes.ingredientNamesEmpty'));
         return;
       }
-      const cleanedRecipe = { ...selectedRecipe, ingredients: withDisplayedUnits(selectedRecipe.ingredients), instructions: splitInstructionSteps(selectedRecipe.instructions) };
+      const cleanedRecipe = { ...selectedRecipe, ingredients: withDisplayedUnits(finalizeIngredients(selectedRecipe.ingredients, DEFAULT_RECIPE_UNIT)), instructions: splitInstructionSteps(selectedRecipe.instructions) };
       updateRecipe(cleanedRecipe);
       setRecipes(prev => prev.map(r => r.id === cleanedRecipe.id ? cleanedRecipe : r));
       setSelectedRecipe(null);
@@ -478,7 +511,7 @@ export function RecipeManager({
       // Skip pantry availability validation per request
       const recipeToAdd = {
         ...newRecipe,
-        ingredients: withDisplayedUnits(newRecipe.ingredients),
+        ingredients: withDisplayedUnits(finalizeIngredients(newRecipe.ingredients, DEFAULT_RECIPE_UNIT)),
         instructions: splitInstructionSteps(newRecipe.instructions),
         folder_id: newRecipe.folder_id || (currentFolder ? currentFolder.id : uncategorizedFolderId)
       };
@@ -580,7 +613,7 @@ export function RecipeManager({
             {currentFolder && <>
               <ChevronRightIcon size={16} className="mx-2 text-muted" />
               <span className="text-ink font-medium">
-                {currentFolder.name}
+                {localizeFolderName(t, currentFolder.name)}
               </span>
             </>}
           </div>
@@ -604,7 +637,7 @@ export function RecipeManager({
                   <div className="flex items-center mb-2">
                     <FolderIcon size={20} className="text-amber-500 mr-2" />
                     <h3 className="font-medium text-ink">
-                      {folder.name}
+                      {localizeFolderName(t, folder.name)}
                     </h3>
                   </div>
                   <p className="text-sm text-muted">
@@ -750,7 +783,7 @@ export function RecipeManager({
                       className="w-full p-3 border border-line rounded-xl bg-surface focus:outline-none focus:ring-2 focus:ring-herb/30 focus:border-transparent"
                     >
                       {(folders ?? []).map(folder => (
-                        <option key={folder.id} value={folder.id}>{folder.name}</option>
+                        <option key={folder.id} value={folder.id}>{localizeFolderName(t, folder.name)}</option>
                       ))}
                     </select>
                   </div>
@@ -816,13 +849,7 @@ export function RecipeManager({
 
                       </div>
 
-                      <input type="number" min="0.1" step="any" value={item.quantity} onChange={e => handleUpdateRecipeItem(index, 'quantity', e.target.value)} className="w-16 p-2 border border-line rounded-lg" />
-                      <UnitSelect
-                        value={item.unit}
-                        onChange={unit => handleUpdateRecipeItem(index, 'unit', unit)}
-                        measurementSystem={measurementSystem}
-                        className="w-20 p-2 border border-line rounded-lg bg-surface"
-                      />
+                      {renderAmountFields(item, index, false)}
                       <button onClick={() => handleRemoveRecipeItem(index)} className="p-1 rounded-full hover:bg-sage/50 text-herb">
                         <TrashIcon size={16} />
                       </button>
@@ -879,8 +906,9 @@ export function RecipeManager({
                     <ul className="space-y-2">
                       {selectedRecipe.ingredients.map((item, index) => <li key={index} className="flex justify-between">
                         <div>
-                          <span className="text-ink capitalize">{item.name}</span>
-                          {Number(item.quantity) > 0 && (
+                          <span className="text-ink capitalize">{resolveAmount(item).name}</span>
+                          {resolveAmount(item).note ? <span className="text-muted text-sm ml-2">{resolveAmount(item).note}</span> : null}
+                          {!resolveAmount(item).vague && Number(item.quantity) > 0 && (
                           <QuantityLabel
                             className="text-muted text-sm ml-2"
                             quantity={Number(item.quantity)}
@@ -952,7 +980,7 @@ export function RecipeManager({
                     className="w-full p-3 border border-line rounded-xl bg-surface focus:outline-none focus:ring-2 focus:ring-herb/30 focus:border-transparent"
                   >
                     {(folders ?? []).map(folder => (
-                      <option key={folder.id} value={folder.id}>{folder.name}</option>
+                      <option key={folder.id} value={folder.id}>{localizeFolderName(t, folder.name)}</option>
                     ))}
                   </select>
                 </div>
@@ -1033,13 +1061,7 @@ export function RecipeManager({
 
                     </div>
 
-                    <input type="number" min="0.1" step="any" value={item.quantity} onChange={e => handleUpdateRecipeItem(index, 'quantity', e.target.value)} className="w-14 p-2 text-sm border border-line rounded-lg" />
-                    <UnitSelect
-                      value={item.unit}
-                      onChange={unit => handleUpdateRecipeItem(index, 'unit', unit)}
-                      measurementSystem={measurementSystem}
-                      className="w-16 p-2 text-sm border border-line rounded-lg bg-surface"
-                    />
+                    {renderAmountFields(item, index, true)}
                     <button onClick={() => handleRemoveRecipeItem(index)} className="p-1 rounded-full hover:bg-sage/50 text-herb" aria-label={`Remove ${item.name || 'item'}`}>
                       <TrashIcon size={16} />
                       <span className="sr-only">Remove {item.name || 'item'}</span>

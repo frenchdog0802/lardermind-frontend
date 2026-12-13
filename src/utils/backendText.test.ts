@@ -16,3 +16,20 @@ describe('localizeBackendText', () => {
     assert.equal(localizeBackendText(t, ''), '');
   });
 });
+
+import { localizeFolderName, toolStatusText } from './backendText.ts';
+describe('status + folder text', () => {
+  it('maps tool names to UI-language status keys', () => {
+    assert.equal(toolStatusText(t, 'planMeals'), 'T:ai.statusPlanning');
+    assert.equal(toolStatusText(t, 'listPantry'), 'T:ai.statusPantryCheck');
+    assert.equal(toolStatusText(t, 'somethingNew'), 'T:ai.statusDefault');
+    assert.equal(toolStatusText(t, undefined), 'T:ai.statusDefault');
+  });
+  it('maps thinking status in any backend language', () => {
+    assert.equal(localizeBackendText(t, '正在思考你的餐點…'), 'T:ai.statusThinking');
+  });
+  it('localizes only the default Uncategorized folder', () => {
+    assert.equal(localizeFolderName(t, 'Uncategorized'), 'T:recipes.uncategorized');
+    assert.equal(localizeFolderName(t, 'Desserts'), 'Desserts');
+  });
+});

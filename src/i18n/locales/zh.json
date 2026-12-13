@@ -23,7 +23,10 @@
     "create": "建立",
     "noResults": "找不到項目",
     "tryDifferentSearch": "試試其他關鍵字",
-    "savedSuccess": "已成功儲存變更！"
+    "savedSuccess": "已成功儲存變更！",
+    "remove": "移除",
+    "addItemBtn": "新增項目",
+    "noMatchingIngredients": "找不到符合的食材，請多輸入幾個字。"
   },
   "nav": {
     "home": "首頁",
@@ -229,7 +232,9 @@
     "noInstructionsAvailable": "此食譜沒有作法說明。",
     "prevMonth": "上個月",
     "nextMonth": "下個月",
-    "deleteRecipeAria": "刪除食譜"
+    "deleteRecipeAria": "刪除食譜",
+    "cookHint": "今天來煮點好吃的吧！",
+    "remove": "移除"
   },
   "pantry": {
     "itemCount_other": "{{count}} 項食材",
@@ -310,7 +315,13 @@
     "unit": "單位",
     "syncToPantryOffline": "需連線才能將項目加入庫存",
     "purchasedSection": "已購買（{{count}}）",
-    "restore": "還原"
+    "restore": "還原",
+    "completeAll": "全部完成",
+    "completeAllAria": "完成所有項目",
+    "completing": "處理中…",
+    "markPurchased": "標示為已購買",
+    "markNotPurchased": "標示為未購買",
+    "removeItem": "移除項目"
   },
   "recipes": {
     "uploadingImage": "圖片上傳中…",
@@ -361,7 +372,12 @@
     "ingredientCount_other": "{{count}} 項食材",
     "update": "更新",
     "recipePhotoAlt": "食譜照片",
-    "uploadImage": "上傳圖片"
+    "uploadImage": "上傳圖片",
+    "uncategorized": "未分類",
+    "amountNote": "份量備註",
+    "amountNotePlaceholder": "例如：少許",
+    "useQuantity": "改用數量",
+    "useAmountNote": "改用備註（例如：少許）"
   },
   "ai": {
     "title": "AI 烹飪助手",
@@ -502,7 +518,15 @@
     "openCalendar": "開啟行事曆",
     "addedToTodayDinner": "已加入今日晚餐（{{date}}）。開啟行事曆即可查看 —— 也已歸類在「晚餐」。",
     "snapFridge": "拍下你的冰箱",
-    "composerHint": "輸入文字，或加入冰箱照片"
+    "composerHint": "輸入文字，或加入冰箱照片",
+    "recipeCardCounts": "{{ingredients}} 項食材 · {{steps}} 個步驟",
+    "statusPlanning": "正在規劃你的一週餐點…",
+    "statusShopping": "正在加入購物清單…",
+    "statusSaveRecipe": "正在儲存食譜…",
+    "statusPantryCheck": "正在查看你的食材庫…",
+    "statusPantryUpdate": "正在更新你的食材庫…",
+    "statusRecipes": "正在翻閱食譜…",
+    "statusDefault": "處理中…"
   },
   "setupGuide": {
     "title": "設定指南",
@@ -610,7 +634,7 @@
   },
   "pricing": {
     "title": "免費版 vs Pro",
-    "subtitle": "免費版即可完整管理廚房。Pro 提高每日 AI 對話與上傳額度 —— 每日訊息從 {{free}} 則提升到 {{pro}} 則。",
+    "subtitle": "免費版即可完整管理廚房。Pro 提高每週 AI 對話與上傳額度 —— 每週訊息從 {{free}} 則提升到 {{pro}} 則。",
     "trial": "升級時可享 {{days}} 天 Pro 試用。",
     "free": "免費",
     "pro": "Pro",
@@ -621,6 +645,7 @@
     "fullAccess": "完整功能",
     "aiChat": "AI 對話",
     "perDay": "每天 {{count}} 則",
+    "perWeek": "每週 {{count}} 則",
     "recipes": "食譜",
     "upTo": "最多 {{count}} 筆",
     "unlimited": "無限制",

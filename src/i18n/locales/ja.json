@@ -23,7 +23,10 @@
     "create": "作成",
     "noResults": "項目が見つかりません",
     "tryDifferentSearch": "別のキーワードをお試しください",
-    "savedSuccess": "変更を保存しました！"
+    "savedSuccess": "変更を保存しました！",
+    "remove": "削除",
+    "addItemBtn": "項目を追加",
+    "noMatchingIngredients": "一致する食材がありません。もう少し入力してください。"
   },
   "nav": {
     "home": "ホーム",
@@ -229,7 +232,9 @@
     "noInstructionsAvailable": "このレシピには作り方がありません。",
     "prevMonth": "前の月",
     "nextMonth": "次の月",
-    "deleteRecipeAria": "レシピを削除"
+    "deleteRecipeAria": "レシピを削除",
+    "cookHint": "今日は美味しいものを作りましょう！",
+    "remove": "削除"
   },
   "pantry": {
     "itemCount_other": "{{count}}個",
@@ -310,7 +315,13 @@
     "unit": "単位",
     "syncToPantryOffline": "パントリーに追加するにはインターネットに接続してください",
     "purchasedSection": "購入済み（{{count}}）",
-    "restore": "元に戻す"
+    "restore": "元に戻す",
+    "completeAll": "すべて完了",
+    "completeAllAria": "すべての項目を完了",
+    "completing": "処理中…",
+    "markPurchased": "購入済みにする",
+    "markNotPurchased": "未購入に戻す",
+    "removeItem": "項目を削除"
   },
   "recipes": {
     "uploadingImage": "画像をアップロード中…",
@@ -361,7 +372,12 @@
     "ingredientCount_other": "食材 {{count}} 件",
     "update": "更新",
     "recipePhotoAlt": "レシピの写真",
-    "uploadImage": "画像をアップロード"
+    "uploadImage": "画像をアップロード",
+    "uncategorized": "未分類",
+    "amountNote": "分量メモ",
+    "amountNotePlaceholder": "例：少々",
+    "useQuantity": "数量を使う",
+    "useAmountNote": "メモを使う（例：少々）"
   },
   "ai": {
     "title": "AI料理アシスタント",
@@ -502,7 +518,15 @@
     "openCalendar": "カレンダーを開く",
     "addedToTodayDinner": "今日の夕食（{{date}}）に追加しました。カレンダーで確認できます。「夕食」にも分類されています。",
     "snapFridge": "冷蔵庫を撮影",
-    "composerHint": "テキストを入力、または冷蔵庫の写真を追加"
+    "composerHint": "テキストを入力、または冷蔵庫の写真を追加",
+    "recipeCardCounts": "食材{{ingredients}}点 · {{steps}}ステップ",
+    "statusPlanning": "1週間の献立を考えています…",
+    "statusShopping": "買い物リストに追加しています…",
+    "statusSaveRecipe": "レシピを保存しています…",
+    "statusPantryCheck": "パントリーを確認しています…",
+    "statusPantryUpdate": "パントリーを更新しています…",
+    "statusRecipes": "レシピを探しています…",
+    "statusDefault": "処理しています…"
   },
   "setupGuide": {
     "title": "セットアップガイド",
@@ -610,7 +634,7 @@
   },
   "pricing": {
     "title": "無料プランとPro",
-    "subtitle": "キッチン管理の全機能は無料プランで。ProではAIチャットの1日の上限とアップロード上限が広がります。メッセージは1日{{free}}回から{{pro}}回に。",
+    "subtitle": "キッチン管理の全機能は無料プランで。ProではAIチャットの1週間の上限とアップロード上限が広がります。メッセージは1週間{{free}}回から{{pro}}回に。",
     "trial": "アップグレードすると、{{days}}日間のProトライアルを開始できます。",
     "free": "無料",
     "pro": "Pro",
@@ -621,6 +645,7 @@
     "fullAccess": "すべて利用可能",
     "aiChat": "AIチャット",
     "perDay": "1日{{count}}回",
+    "perWeek": "1週間{{count}}回",
     "recipes": "レシピ",
     "upTo": "最大{{count}}件",
     "unlimited": "無制限",

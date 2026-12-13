@@ -23,7 +23,10 @@
     "create": "Créer",
     "noResults": "Aucun élément trouvé",
     "tryDifferentSearch": "Essaie un autre terme de recherche",
-    "savedSuccess": "Modifications enregistrées !"
+    "savedSuccess": "Modifications enregistrées !",
+    "remove": "Retirer",
+    "addItemBtn": "Ajouter l’article",
+    "noMatchingIngredients": "Aucun ingrédient correspondant. Essaie de taper plus de lettres."
   },
   "nav": {
     "home": "Accueil",
@@ -229,7 +232,9 @@
     "noInstructionsAvailable": "Aucune instruction pour cette recette.",
     "prevMonth": "Mois précédent",
     "nextMonth": "Mois suivant",
-    "deleteRecipeAria": "Supprimer la recette"
+    "deleteRecipeAria": "Supprimer la recette",
+    "cookHint": "Cuisine quelque chose de délicieux aujourd’hui !",
+    "remove": "Retirer"
   },
   "pantry": {
     "itemCount_one": "{{count}} article",
@@ -313,7 +318,13 @@
     "unit": "Unité",
     "syncToPantryOffline": "Connecte-toi à internet pour ajouter des articles au garde-manger",
     "purchasedSection": "Achetés ({{count}})",
-    "restore": "Rétablir"
+    "restore": "Rétablir",
+    "completeAll": "Tout terminer",
+    "completeAllAria": "Terminer tous les articles",
+    "completing": "En cours…",
+    "markPurchased": "Marquer comme acheté",
+    "markNotPurchased": "Marquer comme non acheté",
+    "removeItem": "Retirer l’article"
   },
   "recipes": {
     "uploadingImage": "Envoi de l’image…",
@@ -365,7 +376,12 @@
     "ingredientCount_other": "{{count}} ingrédients",
     "update": "Mettre à jour",
     "recipePhotoAlt": "Photo de la recette",
-    "uploadImage": "Téléverser l'image"
+    "uploadImage": "Téléverser l'image",
+    "uncategorized": "Non classé",
+    "amountNote": "Note de quantité",
+    "amountNotePlaceholder": "ex. une pincée",
+    "useQuantity": "Utiliser une quantité",
+    "useAmountNote": "Utiliser une note (ex. une pincée)"
   },
   "ai": {
     "title": "Assistant culinaire IA",
@@ -506,7 +522,15 @@
     "openCalendar": "Ouvrir le calendrier",
     "addedToTodayDinner": "Ajouté au dîner d’aujourd’hui ({{date}}). Ouvre le calendrier pour le voir. Il est aussi classé dans Dîner.",
     "snapFridge": "Photographie ton frigo",
-    "composerHint": "Écris ou ajoute une photo de ton frigo"
+    "composerHint": "Écris ou ajoute une photo de ton frigo",
+    "recipeCardCounts": "{{ingredients}} ingrédients · {{steps}} étapes",
+    "statusPlanning": "Je planifie ta semaine…",
+    "statusShopping": "Ajout à la liste de courses…",
+    "statusSaveRecipe": "Enregistrement de la recette…",
+    "statusPantryCheck": "Je regarde ton garde-manger…",
+    "statusPantryUpdate": "Mise à jour du garde-manger…",
+    "statusRecipes": "Je parcours les recettes…",
+    "statusDefault": "J'y travaille…"
   },
   "setupGuide": {
     "title": "Guide de démarrage",
@@ -614,7 +638,7 @@
   },
   "pricing": {
     "title": "Gratuit ou Pro",
-    "subtitle": "Gestion complète de ta cuisine avec Gratuit. Pro augmente les limites quotidiennes de chat IA et d’envois : de {{free}} à {{pro}} messages par jour.",
+    "subtitle": "Gestion complète de ta cuisine avec Gratuit. Pro augmente les limites hebdomadaires de chat IA et d’envois : de {{free}} à {{pro}} messages par semaine.",
     "trial": "Profite de {{days}} jours d’essai Pro quand tu passes à l’offre supérieure.",
     "free": "Gratuit",
     "pro": "Pro",
@@ -625,6 +649,7 @@
     "fullAccess": "Accès complet",
     "aiChat": "Chat IA",
     "perDay": "{{count}} / jour",
+    "perWeek": "{{count}} / semaine",
     "recipes": "Recettes",
     "upTo": "Jusqu’à {{count}}",
     "unlimited": "Illimité",

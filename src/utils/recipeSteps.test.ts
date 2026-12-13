@@ -36,3 +36,12 @@ describe('splitInstructionSteps', () => {
     assert.deepEqual(splitInstructionSteps(''), []);
   });
 });
+
+describe('splitInstructionSteps (add-recipe payload)', () => {
+  it('keeps "Mix.\nCook.\nServe." as three steps, never one collapsed string', () => {
+    assert.deepEqual(splitInstructionSteps('Mix the ingredients.\nCook until done.\nServe hot.'), ['Mix the ingredients.', 'Cook until done.', 'Serve hot.']);
+  });
+  it('splits newlines inside array entries and drops blanks', () => {
+    assert.deepEqual(splitInstructionSteps(['Mix.\n\nCook.', ' ', 'Serve.']), ['Mix.', 'Cook.', 'Serve.']);
+  });
+});

@@ -621,7 +621,7 @@ export function PantryInventory({ onBack: _onBack, onOpenMenu, onAskAi }: Pantry
                                         {pantryLoading ? (
                                             <li className="p-3 text-center text-muted text-sm flex items-center justify-center">
                                                 <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-herb mr-2"></div>
-                                                Loading...
+                                                {t('common.loading')}
                                             </li>
                                         ) : filteredPantryIngredients.length > 0 ? (
                                             filteredPantryIngredients.map((ingredient: IngredientEntry, index: number) => {
@@ -647,7 +647,7 @@ export function PantryInventory({ onBack: _onBack, onOpenMenu, onAskAi }: Pantry
                                             })
                                         ) : (
                                             <li className="p-3 text-center text-muted text-sm">
-                                                No matching ingredients. Try typing more letters.
+                                                {t('common.noMatchingIngredients')}
                                             </li>
                                         )}
                                     </ul>
@@ -679,10 +679,10 @@ export function PantryInventory({ onBack: _onBack, onOpenMenu, onAskAi }: Pantry
 
                                 <div className="flex gap-2">
                                     <button onClick={() => handleCancelAddItem()} className="w-1/2 bg-sage/40 text-ink py-2 rounded-lg">
-                                        Cancel
+                                        {t('common.cancel')}
                                     </button>
                                     <button onClick={handleAddItem} className="w-1/2 bg-herb text-white py-2 rounded-lg">
-                                        Add Item
+                                        {t('common.addItemBtn')}
                                     </button>
                                 </div>
                             </div>

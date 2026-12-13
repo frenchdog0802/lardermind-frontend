@@ -65,6 +65,8 @@ export interface Recipe {
         unit_kind?: string;
         base_unit?: string;
         default_display_unit?: string;
+        /** Vague amount text ("a pinch", "少許"); quantity is 0 and unit '' when set. */
+        amount_note?: string;
     }[];
     image: {
         public_id: string;
@@ -86,6 +88,8 @@ export type ShoppingListItem = {
     unit_kind?: string;
     base_unit?: string;
     default_display_unit?: string;
+    /** Vague amount text; quantity is 0 and unit '' when set. */
+    amount_note?: string;
 };
 
 export type SyncToPantryItemInput = {

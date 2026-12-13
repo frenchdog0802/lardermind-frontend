@@ -4,6 +4,7 @@ import { splitInstructionSteps } from '../utils/recipeSteps';
 import { ArrowLeftIcon, CheckCircleIcon, ShoppingCartIcon } from 'lucide-react';
 import { usePantry } from '../contexts/pantryContext';
 import { IngredientEntry, Recipe } from '../api/types';
+import { resolveAmount } from '../utils/vagueAmount';
 import { QuantityLabel } from './UnitSelect';
 import type { MeasurementSystem } from '../utils/units';
 interface RecipeDetailProps {
@@ -22,7 +23,8 @@ export function RecipeDetail({
   const measurementSystem = (userSettings.measurement_unit === 'imperial' ? 'imperial' : 'metric') as MeasurementSystem;
   const [cooked] = useState(false);
   const checkIngredientAvailability = (ingredient: IngredientEntry) => {
-    const pantryItem = pantryItems.find(item => item.name.toLowerCase() === ingredient.name.toLowerCase());
+    const cleanName = resolveAmount(ingredient).name.toLowerCase();
+    const pantryItem = pantryItems.find(item => item.name.toLowerCase() === cleanName);
     if (!pantryItem) return 'missing';
     return 'available';
   };
@@ -42,9 +44,6 @@ export function RecipeDetail({
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
           <div className="absolute bottom-0 left-0 right-0 p-6">
             <h2 className="text-2xl font-bold text-white">{recipe.meal_name}</h2>
-            <p className="text-white/90">
-              {/* {recipe.cookTime} mins ??{recipe.difficulty} */} 100 min · Medium
-            </p>
           </div>
         </div>
       ) : (
@@ -69,9 +68,10 @@ export function RecipeDetail({
           <ul className="space-y-3">
             {recipe.ingredients.map((ingredient: any, index: number) => {
               const availability = checkIngredientAvailability(ingredient);
+              const amount = resolveAmount(ingredient);
               return <li key={index} className={`flex justify-between items-center p-3 rounded-lg ${availability === 'available' ? 'bg-sage/50 border border-line' : 'bg-gray-50 border border-line'}`}>
                 <span className="font-medium">
-                  {Number(ingredient.quantity) > 0 && (
+                  {!amount.vague && Number(ingredient.quantity) > 0 && (
                     <>
                       <QuantityLabel
                         quantity={Number(ingredient.quantity)}
@@ -83,7 +83,8 @@ export function RecipeDetail({
                       />{' '}
                     </>
                   )}
-                  <span className="capitalize">{ingredient.name}</span>
+                  <span className="capitalize">{amount.name}</span>
+                  {amount.note ? <span className="text-muted text-sm ml-2">{amount.note}</span> : null}
                 </span>
                 {availability === 'missing' && <button className="text-muted flex items-center text-sm font-medium bg-surface px-3 py-1 rounded-lg border border-line">
                   <ShoppingCartIcon size={16} className="mr-1" />

@@ -1,3 +1,4 @@
+import { resolveAmount } from '../utils/vagueAmount';
 import { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { splitInstructionSteps } from '../utils/recipeSteps';
 import { useTranslation } from 'react-i18next';
@@ -968,7 +969,7 @@ export function Calendar({
                                   setShowItemActions(null);
                                 }} className="w-full text-left px-3 py-2.5 text-sm text-herb hover:bg-sage/50 active:bg-sage flex items-center rounded-b-xl">
                                   <TrashIcon size={14} className="mr-2" />
-                                  Remove
+                                  {t('calendar.remove')}
                                 </button>
                               </div>}
                             </div>
@@ -1106,7 +1107,7 @@ export function Calendar({
               {t('calendar.noMealsForDate')}
             </p>
             <p className="text-muted text-sm mt-1">
-              Cook something delicious today!
+              {t('calendar.cookHint')}
             </p>
           </div>}
         </div>}
@@ -1291,10 +1292,12 @@ export function Calendar({
                           <div className="w-2 h-2 rounded-full bg-herb mr-3"></div>
                           <div>
                             <span className="font-medium text-ink capitalize">
-                              {item.name}
+                              {resolveAmount(item).name}
                             </span>
                             <span className="text-sm text-muted ml-2">
-                              {item.quantity && item.unit ? `(${item.quantity} ${item.unit})` : ''}
+                              {resolveAmount(item).vague
+                                ? resolveAmount(item).note
+                                : item.quantity && item.unit ? `(${item.quantity} ${item.unit})` : ''}
                             </span>
                           </div>
                         </div>

@@ -367,6 +367,7 @@ export function mergeQuantities(
 export const DEFAULT_RECIPE_UNIT = 'g';
 
 /** Make sure every row persists the unit its select displays (blank -> default "g"). */
-export function withDisplayedUnits<T extends { unit?: string | null }>(rows: T[]): T[] {
-  return rows.map(r => (r.unit && r.unit.trim() ? r : { ...r, unit: DEFAULT_RECIPE_UNIT }));
+export function withDisplayedUnits<T extends { unit?: string | null; amount_note?: string | null }>(rows: T[]): T[] {
+  // Vague rows ("a pinch") intentionally keep unit ''.
+  return rows.map(r => (r.amount_note || (r.unit && r.unit.trim()) ? r : { ...r, unit: DEFAULT_RECIPE_UNIT }));
 }

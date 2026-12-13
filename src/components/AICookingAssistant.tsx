@@ -1,4 +1,5 @@
-﻿import {
+﻿import { formatIngredientText, resolveAmount } from '../utils/vagueAmount';
+import {
   useEffect,
   useState,
   useRef,
@@ -14,7 +15,7 @@ import { splitInstructionSteps } from '../utils/recipeSteps';
 import { ShoppingCartIcon, ChevronRightIcon, XIcon, PlusCircleIcon } from 'lucide-react';
 import { usePantry } from '../contexts/pantryContext';
 import { chatSessionsStore } from '../utils/chatSessionsStore';
-import { localizeBackendText } from '../utils/backendText';
+import { localizeBackendText, toolStatusText } from '../utils/backendText';
 import { mergeStreamedFinal } from '../api/streamMerge';
 import { chatApi, ChatResponse, HistoryMessage, PendingToolSummary } from '../api/chat';
 import { classifyChatResume, readInterruptId } from '../api/resumeOutcome';
@@ -97,14 +98,14 @@ interface ResponseCardData {
   recipeId?: string;
   recipeName?: string;
   ingredientCount?: number;
-  ingredients?: Array<{ name: string; quantity?: string | number; unit?: string }>;
+  ingredients?: Array<{ name: string; quantity?: string | number; unit?: string; amount_note?: string }>;
   steps?: string[];
   sourceUrl?: string;
   imported?: boolean;
   itemsAdded?: number;
   itemsUpdated?: number;
   itemsRemoved?: number;
-  items?: Array<{ name: string; quantity?: string | number; unit?: string }>;
+  items?: Array<{ name: string; quantity?: string | number; unit?: string; amount_note?: string }>;
   mealPlanId?: string;
   mealType?: string;
   servingDate?: string;
@@ -520,7 +521,7 @@ export function AICookingAssistant({
       <div className="mt-3 bg-surface border border-line rounded-xl p-4">
         <h3 className="font-medium text-ink">{label}: {card.recipeName}</h3>
         <p className="text-sm text-muted mt-1">
-          {card.ingredientCount ?? 0} ingredients · {steps.length} steps
+          {t('ai.recipeCardCounts', { ingredients: card.ingredientCount ?? 0, steps: steps.length })}
         </p>
         {card.sourceUrl && (
           <p className="text-xs text-muted mt-1 truncate">From: {card.sourceUrl}</p>
@@ -531,9 +532,7 @@ export function AICookingAssistant({
             <ul className="mt-1 text-sm text-muted list-disc pl-5 space-y-0.5">
               {cardIngredients.map((ing, index) => (
                 <li key={`${ing.name}-${index}`}>
-                  {ing.name}
-                  {ing.quantity !== undefined && ing.quantity !== '' ? ` ${ing.quantity}` : ''}
-                  {ing.unit ? ` ${ing.unit}` : ''}
+                  {formatIngredientText(ing)}
                 </li>
               ))}
             </ul>
@@ -693,7 +692,7 @@ export function AICookingAssistant({
             flushTokens();
             setMessages(prev => prev.map(message =>
               message.id === assistantId
-                ? { ...message, statusText: status.message }
+                ? { ...message, statusText: toolStatusText(t, status.tool, status.message) }
                 : message
             ));
           },
@@ -1053,9 +1052,9 @@ export function AICookingAssistant({
       instructions: recipe.instructions,
       cookTime: recipe.cookTime,
       ingredients: recipe.ingredients.map((ing: any) => ({
-        name: ing.name,
-        quantity: ing.quantity,
-        unit: ing.unit,
+        ...(resolveAmount(ing).vague
+          ? { name: resolveAmount(ing).name, quantity: 0, unit: '', ...(resolveAmount(ing).note ? { amount_note: resolveAmount(ing).note } : {}) }
+          : { name: ing.name, quantity: ing.quantity, unit: ing.unit }),
       })),
       image: recipe.image ? { public_id: 'ai-gen', url: recipe.image } : null
     };
@@ -1252,11 +1251,11 @@ export function AICookingAssistant({
                 <div className="mb-6">
                   <h3 className="font-medium text-ink mb-2">{t('ai.ingredients')}</h3>
                   <ul className="space-y-2">
-                    {selectedRecipe.ingredients.map((ingredient: { quantity?: string | number; unit?: string; name: string }, index: number) => (
+                    {selectedRecipe.ingredients.map((ingredient: { quantity?: string | number; unit?: string; name: string; amount_note?: string }, index: number) => (
                       <li key={index} className="flex items-center">
                         <div className="w-2 h-2 rounded-full bg-herb mr-2" />
                         <span>
-                          {ingredient.quantity} {ingredient.unit} {ingredient.name}
+                          {formatIngredientText(ingredient)}
                         </span>
                       </li>
                     ))}
@@ -1435,9 +1434,7 @@ export function AICookingAssistant({
                         <div className="flex flex-wrap gap-2 mt-3">
                           {(message.cardData.items ?? []).map((item, index) => (
                             <span key={`${item.name}-${index}`} className="text-xs bg-sage/50 text-herb-deep px-2 py-1 rounded-full">
-                              {item.name}
-                              {item.quantity != null && item.quantity !== '' ? ` ${item.quantity}` : ''}
-                              {item.unit ? ` ${item.unit}` : ''}
+                              {formatIngredientText(item)}
                             </span>
                           ))}
                         </div>

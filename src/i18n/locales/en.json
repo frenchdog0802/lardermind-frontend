@@ -23,7 +23,10 @@
     "create": "Create",
     "noResults": "No items found",
     "tryDifferentSearch": "Try a different search term",
-    "savedSuccess": "Changes saved successfully!"
+    "savedSuccess": "Changes saved successfully!",
+    "remove": "Remove",
+    "addItemBtn": "Add Item",
+    "noMatchingIngredients": "No matching ingredients. Try typing more letters."
   },
   "nav": {
     "home": "Home",
@@ -229,7 +232,9 @@
     "noInstructionsAvailable": "No instructions available for this recipe.",
     "prevMonth": "Previous month",
     "nextMonth": "Next month",
-    "deleteRecipeAria": "Delete recipe"
+    "deleteRecipeAria": "Delete recipe",
+    "cookHint": "Cook something delicious today!",
+    "remove": "Remove"
   },
   "pantry": {
     "itemCount_one": "{{count}} item",
@@ -313,7 +318,13 @@
     "unit": "Unit",
     "syncToPantryOffline": "Connect to the internet to add items to pantry",
     "purchasedSection": "Purchased ({{count}})",
-    "restore": "Restore"
+    "restore": "Restore",
+    "completeAll": "Complete all",
+    "completeAllAria": "Complete all items",
+    "completing": "Completing…",
+    "markPurchased": "Mark as purchased",
+    "markNotPurchased": "Mark as not purchased",
+    "removeItem": "Remove item"
   },
   "recipes": {
     "uploadingImage": "Uploading image…",
@@ -365,7 +376,12 @@
     "ingredientCount_other": "{{count}} ingredients",
     "update": "Update",
     "recipePhotoAlt": "Recipe photo",
-    "uploadImage": "Upload Image"
+    "uploadImage": "Upload Image",
+    "uncategorized": "Uncategorized",
+    "amountNote": "Amount note",
+    "amountNotePlaceholder": "e.g. a pinch",
+    "useQuantity": "Use a quantity instead",
+    "useAmountNote": "Use a note instead (e.g. a pinch)"
   },
   "ai": {
     "title": "AI Cooking Assistant",
@@ -506,7 +522,15 @@
     "openCalendar": "Open Calendar",
     "addedToTodayDinner": "Added to today's dinner ({{date}}). Open Calendar to see it — also filed under Dinner.",
     "snapFridge": "Snap your fridge",
-    "composerHint": "Type or add a photo of your fridge"
+    "composerHint": "Type or add a photo of your fridge",
+    "recipeCardCounts": "{{ingredients}} ingredients · {{steps}} steps",
+    "statusPlanning": "Planning your week…",
+    "statusShopping": "Adding to shopping list…",
+    "statusSaveRecipe": "Saving recipe…",
+    "statusPantryCheck": "Checking your pantry…",
+    "statusPantryUpdate": "Updating your pantry…",
+    "statusRecipes": "Looking through recipes…",
+    "statusDefault": "Working on it…"
   },
   "setupGuide": {
     "title": "Setup guide",
@@ -614,7 +638,7 @@
   },
   "pricing": {
     "title": "Free vs Pro",
-    "subtitle": "Full kitchen management on Free. Pro raises daily AI chat and upload limits — from {{free}} to {{pro}} messages/day.",
+    "subtitle": "Full kitchen management on Free. Pro raises weekly AI chat and upload limits — from {{free}} to {{pro}} messages/week.",
     "trial": "Start a {{days}}-day Pro trial when you upgrade.",
     "free": "Free",
     "pro": "Pro",
@@ -625,6 +649,7 @@
     "fullAccess": "Full access",
     "aiChat": "AI chat",
     "perDay": "{{count}} / day",
+    "perWeek": "{{count}} / week",
     "recipes": "Recipes",
     "upTo": "Up to {{count}}",
     "unlimited": "Unlimited",

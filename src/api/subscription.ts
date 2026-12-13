@@ -22,7 +22,10 @@ export interface SubscriptionStatus {
 }
 
 export interface TierComparison {
-  aiMessagesPerDay: number;
+  /** Current backend shape (enforced quota). */
+  aiMessagesPerWeek?: number;
+  /** Legacy shape; may be absent. */
+  aiMessagesPerDay?: number;
   recipeImportsPerMonth: number;
   maxRecipes: number;
   imageUploadsPerMonth: number;

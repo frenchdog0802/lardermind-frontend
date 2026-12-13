@@ -1,5 +1,6 @@
 import { planShoppingAdd } from '../utils/shoppingAdd';
 import { useState, useEffect, useMemo, useRef } from 'react';
+import { resolveAmount } from '../utils/vagueAmount';
 import { useTranslation } from 'react-i18next';
 import { PlusIcon, CheckIcon, SearchIcon, TrashIcon } from 'lucide-react';
 import { usePantry } from '../contexts/pantryContext';
@@ -426,7 +427,7 @@ export function ShoppingList({ onBack: _onBack, onOpenMenu, onAskAi }: ShoppingL
                                 {dropdownVisible && (
                                     <ul className="absolute z-30 w-full bg-surface border border-line rounded-lg shadow-lg max-h-40 overflow-y-auto mt-1">
                                         {shoppingLoading ? (
-                                            <li className="p-3 text-center text-muted text-sm">Loading...</li>
+                                            <li className="p-3 text-center text-muted text-sm">{t('common.loading')}</li>
                                         ) : filteredShoppingIngredients.length > 0 ? (
                                             filteredShoppingIngredients.map((ingredient: IngredientEntry, index: number) => {
                                                 const isSelected = index === selectedIndex;
@@ -447,7 +448,7 @@ export function ShoppingList({ onBack: _onBack, onOpenMenu, onAskAi }: ShoppingL
                                             })
                                         ) : (
                                             <li className="p-3 text-center text-muted text-sm">
-                                                No matching ingredients. Try typing more letters.
+                                                {t('common.noMatchingIngredients')}
                                             </li>
                                         )}
                                     </ul>
@@ -485,10 +486,10 @@ export function ShoppingList({ onBack: _onBack, onOpenMenu, onAskAi }: ShoppingL
                                         }}
                                         className="w-1/2 bg-sage/40 text-ink py-2 rounded-lg"
                                     >
-                                        Cancel
+                                        {t('common.cancel')}
                                     </button>
                                     <button onClick={handleAddShoppingItem} className="w-1/2 bg-blue-600 text-white py-2 rounded-lg">
-                                        Add Item
+                                        {t('common.addItemBtn')}
                                     </button>
                                 </div>
                             </div>
@@ -507,10 +508,10 @@ export function ShoppingList({ onBack: _onBack, onOpenMenu, onAskAi }: ShoppingL
                                         ? 'bg-sage/30 text-muted cursor-not-allowed'
                                         : 'bg-herb text-white hover:bg-herb-deep'
                                 }`}
-                                aria-label="Complete all items"
+                                aria-label={t('shopping.completeAllAria')}
                             >
                                 <CheckIcon size={14} />
-                                {isCompletingAll ? 'Completing…' : 'Complete all'}
+                                {isCompletingAll ? t('shopping.completing') : t('shopping.completeAll')}
                             </button>
                         </div>
                         {emptyState !== 'list' ? (
@@ -523,7 +524,7 @@ export function ShoppingList({ onBack: _onBack, onOpenMenu, onAskAi }: ShoppingL
                                     </p>
                                 )}
                                 {emptyState === 'no_match' ? (
-                                    <p className="text-muted text-sm mt-1">Try a different search term</p>
+                                    <p className="text-muted text-sm mt-1">{t('common.tryDifferentSearch')}</p>
                                 ) : emptyState === 'empty' && onAskAi ? (
                                     <button
                                         type="button"
@@ -542,12 +543,15 @@ export function ShoppingList({ onBack: _onBack, onOpenMenu, onAskAi }: ShoppingL
                                             <button
                                                 onClick={() => void handleTogglePurchased(item.id)}
                                                 className={`w-5 h-5 flex-shrink-0 rounded border flex items-center justify-center transition-colors ${item.checked ? 'bg-sage/500 border-green-500' : 'border-line hover:border-gray-400'}`}
-                                                aria-label={item.checked ? 'Mark as not purchased' : 'Mark as purchased'}
+                                                aria-label={item.checked ? t('shopping.markNotPurchased') : t('shopping.markPurchased')}
                                             >
                                                 {item.checked && <CheckIcon size={12} className="text-white" />}
                                             </button>
                                             <div className={`flex-1 min-w-0 ${item.checked ? 'line-through opacity-50' : ''}`}>
-                                                <span className="font-semibold text-ink capitalize">{item.name}</span>
+                                                <span className="font-semibold text-ink capitalize">{resolveAmount(item).name}</span>
+                                                {resolveAmount(item).vague ? (
+                                                    resolveAmount(item).note ? <span className="text-sm text-muted ml-2">{resolveAmount(item).note}</span> : null
+                                                ) : (
                                                 <QuantityLabel
                                                     className="text-sm text-muted ml-2"
                                                     quantity={item.quantity}
@@ -557,11 +561,12 @@ export function ShoppingList({ onBack: _onBack, onOpenMenu, onAskAi }: ShoppingL
                                                     defaultDisplayUnit={item.default_display_unit}
                                                     measurementSystem={measurementSystem}
                                                 />
+                                                )}
                                             </div>
                                             <button
                                                 onClick={() => void handleRemoveShoppingItem(item.id)}
                                                 className="p-1.5 flex-shrink-0 rounded-full hover:bg-sage/50 text-muted hover:text-herb transition-colors"
-                                                aria-label="Remove item"
+                                                aria-label={t('shopping.removeItem')}
                                             >
                                                 <TrashIcon size={16} />
                                             </button>
@@ -580,7 +585,10 @@ export function ShoppingList({ onBack: _onBack, onOpenMenu, onAskAi }: ShoppingL
                                 {purchasedItems.map(item => (
                                     <li key={item.id} className="px-4 py-3 flex items-center gap-3">
                                         <span className="flex-1 min-w-0 text-muted capitalize">
-                                            {item.name}
+                                            {resolveAmount(item).name}
+                                            {resolveAmount(item).vague ? (
+                                                resolveAmount(item).note ? <span className="text-sm ml-2">{resolveAmount(item).note}</span> : null
+                                            ) : (
                                             <QuantityLabel
                                                 className="text-sm ml-2"
                                                 quantity={item.quantity}
@@ -590,6 +598,7 @@ export function ShoppingList({ onBack: _onBack, onOpenMenu, onAskAi }: ShoppingL
                                                 defaultDisplayUnit={item.default_display_unit}
                                                 measurementSystem={measurementSystem}
                                             />
+                                            )}
                                         </span>
                                         <button
                                             type="button"

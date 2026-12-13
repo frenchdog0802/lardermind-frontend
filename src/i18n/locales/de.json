@@ -23,7 +23,10 @@
     "create": "Erstellen",
     "noResults": "Keine Einträge gefunden",
     "tryDifferentSearch": "Probier einen anderen Suchbegriff",
-    "savedSuccess": "Änderungen gespeichert!"
+    "savedSuccess": "Änderungen gespeichert!",
+    "remove": "Entfernen",
+    "addItemBtn": "Artikel hinzufügen",
+    "noMatchingIngredients": "Keine passenden Zutaten. Tippe ein paar Buchstaben mehr."
   },
   "nav": {
     "home": "Start",
@@ -229,7 +232,9 @@
     "noInstructionsAvailable": "Für dieses Rezept ist keine Anleitung vorhanden.",
     "prevMonth": "Vorheriger Monat",
     "nextMonth": "Nächster Monat",
-    "deleteRecipeAria": "Rezept löschen"
+    "deleteRecipeAria": "Rezept löschen",
+    "cookHint": "Koch heute etwas Leckeres!",
+    "remove": "Entfernen"
   },
   "pantry": {
     "itemCount_one": "{{count}} Artikel",
@@ -313,7 +318,13 @@
     "unit": "Einheit",
     "syncToPantryOffline": "Stell eine Internetverbindung her, um Artikel zum Vorrat hinzuzufügen",
     "purchasedSection": "Gekauft ({{count}})",
-    "restore": "Wiederherstellen"
+    "restore": "Wiederherstellen",
+    "completeAll": "Alle erledigen",
+    "completeAllAria": "Alle Artikel erledigen",
+    "completing": "Wird erledigt…",
+    "markPurchased": "Als gekauft markieren",
+    "markNotPurchased": "Als nicht gekauft markieren",
+    "removeItem": "Artikel entfernen"
   },
   "recipes": {
     "uploadingImage": "Bild wird hochgeladen…",
@@ -365,7 +376,12 @@
     "ingredientCount_other": "{{count}} Zutaten",
     "update": "Aktualisieren",
     "recipePhotoAlt": "Rezeptfoto",
-    "uploadImage": "Bild hochladen"
+    "uploadImage": "Bild hochladen",
+    "uncategorized": "Ohne Kategorie",
+    "amountNote": "Mengenhinweis",
+    "amountNotePlaceholder": "z. B. eine Prise",
+    "useQuantity": "Menge verwenden",
+    "useAmountNote": "Hinweis verwenden (z. B. eine Prise)"
   },
   "ai": {
     "title": "KI-Kochassistent",
@@ -506,7 +522,15 @@
     "openCalendar": "Kalender öffnen",
     "addedToTodayDinner": "Zum heutigen Abendessen hinzugefügt ({{date}}). Öffne den Kalender, um es zu sehen – auch unter Abendessen abgelegt.",
     "snapFridge": "Kühlschrank fotografieren",
-    "composerHint": "Schreib etwas oder füg ein Foto deines Kühlschranks hinzu"
+    "composerHint": "Schreib etwas oder füg ein Foto deines Kühlschranks hinzu",
+    "recipeCardCounts": "{{ingredients}} Zutaten · {{steps}} Schritte",
+    "statusPlanning": "Plane deine Woche…",
+    "statusShopping": "Füge zur Einkaufsliste hinzu…",
+    "statusSaveRecipe": "Speichere das Rezept…",
+    "statusPantryCheck": "Prüfe deinen Vorrat…",
+    "statusPantryUpdate": "Aktualisiere deinen Vorrat…",
+    "statusRecipes": "Durchsuche die Rezepte…",
+    "statusDefault": "Ich arbeite daran…"
   },
   "setupGuide": {
     "title": "Einrichtungsassistent",
@@ -614,7 +638,7 @@
   },
   "pricing": {
     "title": "Free vs. Pro",
-    "subtitle": "Volle Küchenverwaltung im Free-Tarif. Pro erhöht die täglichen KI-Chat- und Upload-Limits – von {{free}} auf {{pro}} Nachrichten pro Tag.",
+    "subtitle": "Volle Küchenverwaltung im Free-Tarif. Pro erhöht die wöchentlichen KI-Chat- und Upload-Limits – von {{free}} auf {{pro}} Nachrichten pro Woche.",
     "trial": "Starte beim Upgrade eine {{days}}-tägige Pro-Testphase.",
     "free": "Free",
     "pro": "Pro",
@@ -625,6 +649,7 @@
     "fullAccess": "Voller Zugriff",
     "aiChat": "KI-Chat",
     "perDay": "{{count}} / Tag",
+    "perWeek": "{{count}} / Woche",
     "recipes": "Rezepte",
     "upTo": "Bis zu {{count}}",
     "unlimited": "Unbegrenzt",
