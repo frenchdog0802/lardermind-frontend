@@ -1,130 +1,60 @@
-import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import {
-  aggregateShortages,
-  planRangeShortages,
-  shortageDeficit,
-  shortageLabel,
-  shortagesNotOnList,
-} from './shortages.ts';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { bannerViewModel, missingForDay, shortageText } from './shortages.ts';
+import { splitInstructionSteps } from './recipeSteps.ts';
 
-describe('shortage totals agree across meal rows, banner and shopping list', () => {
-  const meals = [
-    {
-      serving_date: '2026-11-21',
-      status: 'short',
-      shortages: [{ name: 'Rice', needed: 300, available: 150, unit: 'g' }],
-    },
-    {
-      serving_date: '2026-11-22',
-      status: 'short',
-      shortages: [{ name: 'rice', needed: 300, available: 0, unit: 'g' }],
-    },
-    { serving_date: '2026-11-18', status: 'ok', shortages: [] },
-  ];
+const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
+const fixture = JSON.parse(readFileSync(join(root, 'src/test-fixtures/banner-fixture.json'), 'utf8'));
+const data = fixture.response.data;
 
-  it('per-meal Need is the deficit, not the gross need', () => {
-    assert.equal(shortageDeficit(meals[0]!.shortages[0]!), 150);
-    assert.equal(shortageLabel(meals[0]!.shortages[0]!), 'Rice 150 g');
+describe('banner view model (backend fixture)', () => {
+  const vm = bannerViewModel(data.banner);
+
+  it('renders need / onList / toTaste exactly as returned, in order', () => {
+    assert.deepEqual(vm.need.lines.map((l) => l.text), ['雞蛋 3個', '番茄 210 g', '雞腿肉 300 g']);
+    assert.deepEqual(vm.onList.lines.map((l) => l.text), ['米 200 g']);
+    assert.deepEqual(vm.toTaste.lines.map((l) => l.text), ['鹽 一小撮', '黑胡椒 to taste']);
+    assert.equal(vm.need.lines[1].listed, '510 g');
+    assert.equal(vm.need.lines[0].listed, null);
   });
 
-  it('plan-range totals include Sunday Nov 22 when the week is Nov 15-21', () => {
-    const r = planRangeShortages(meals, '2026-11-15');
-    assert.equal(r.shortages.length, 1);
-    assert.equal(r.shortages[0]!.needed, 450);
-    assert.equal(r.from, '2026-11-21');
-    assert.equal(r.to, '2026-11-22');
-    // same number the shopping list would receive
-    assert.equal(
-      aggregateShortages(meals.map((m) => m.shortages))[0]!.needed,
-      r.shortages[0]!.needed,
-    );
+  it('counts come from the server and match the lists', () => {
+    assert.equal(vm.need.count, data.banner.needCount);
+    assert.equal(vm.onList.count, data.banner.onListCount);
+    assert.equal(vm.toTaste.count, data.banner.toTasteCount);
+    assert.equal(vm.need.count, vm.need.lines.length);
+    assert.equal(vm.onList.count, vm.onList.lines.length);
+    assert.equal(vm.toTaste.count, vm.toTaste.lines.length);
   });
 
-  it('no shortages at all yields an empty banner list (rice 300 g with 1 kg stock)', () => {
-    const r = planRangeShortages(
-      [{ serving_date: '2026-11-22', status: 'ok', shortages: [] }],
-      '2026-11-15',
-    );
-    assert.deepEqual(r.shortages, []);
-  });
-
-  it('is idempotent once the missing items are on the shopping list', () => {
-    const missing = aggregateShortages(meals.map((m) => m.shortages));
-    assert.equal(shortagesNotOnList(missing, []).length, 1);
-    assert.equal(
-      shortagesNotOnList(missing, [{ name: 'Rice', quantity: 450, unit: 'g', checked: false }]).length,
-      0,
-    );
-    // a checked-off row does not count
-    assert.equal(
-      shortagesNotOnList(missing, [{ name: 'Rice', quantity: 450, unit: 'g', checked: true }]).length,
-      1,
-    );
-    // partially covered still offers the add
-    assert.equal(
-      shortagesNotOnList(missing, [{ name: 'Rice', quantity: 100, unit: 'g' }]).length,
-      1,
-    );
+  it('is stable across repeated calls and each key is in exactly one section', () => {
+    const first = JSON.stringify(vm);
+    for (let i = 0; i < 5; i++) assert.equal(JSON.stringify(bannerViewModel(data.banner)), first);
+    const keys = [...vm.need.lines, ...vm.onList.lines, ...vm.toTaste.lines].map((l) => l.key);
+    assert.equal(new Set(keys).size, keys.length);
   });
 });
 
-describe('Need, banner and shopping list agree on salt 18 g (round 5)', () => {
-  const salt = { name: 'Salt', needed: 18, available: 0, unit: 'g' };
-  const meals = [{ serving_date: '2026-11-20', status: 'short', shortages: [salt] }];
-
-  it('banner totals carry the same salt 18 g the meal row shows', () => {
-    const r = planRangeShortages(meals, '2026-11-15');
-    assert.equal(shortageLabel(meals[0]!.shortages[0]!), 'Salt 18 g');
-    assert.equal(r.shortages.length, 1);
-    assert.equal(shortageLabel(r.shortages[0]!), 'Salt 18 g');
-  });
-
-  it('is offered for the list while missing, and covered once on the list (case/plural/unit-insensitive)', () => {
-    assert.equal(shortagesNotOnList([salt], []).length, 1);
-    assert.equal(shortagesNotOnList([salt], [{ name: 'salt', quantity: 18, unit: 'g' }]).length, 0);
-    assert.equal(shortagesNotOnList([salt], [{ name: 'Salt', quantity: 0.02, unit: 'kg' }]).length, 0);
-    assert.equal(shortagesNotOnList([salt], [{ name: 'Salt', quantity: 10, unit: 'g' }]).length, 1);
-    assert.equal(shortagesNotOnList([salt], [{ name: 'Salt', quantity: 18, unit: 'g', checked: true }]).length, 1);
-  });
-
-  it('cooked and raw staples share one list entry', () => {
-    const cooked = { name: 'cooked rice', needed: 600, available: 0, unit: 'g' };
-    assert.equal(shortagesNotOnList([cooked], [{ name: 'Rice', quantity: 600, unit: 'g' }]).length, 0);
+describe('day lines', () => {
+  it('show only numeric shortages not on the shopping list, with server labels', () => {
+    const rows = data.meals.flatMap((m: { shortages: never[] }) => missingForDay(m.shortages));
+    assert.deepEqual(rows.map(shortageText), ['雞蛋 3個', '番茄 6個', '雞腿肉 300 g']);
+    for (const m of data.meals) assert.ok(!missingForDay(m.shortages).some((s) => s.vague));
   });
 });
 
-import { isShortageOnList, shortageDisplay, shortagesOnList } from './shortages.ts';
-describe('vague shortages and banner state', () => {
-  const pepper = { name: 'black pepper（少許）（少許）', needed: 0, available: 0, unit: '' };
-  it('renders vague as clean name + note, never a quantity', () => {
-    const d = shortageDisplay(pepper);
-    assert.equal(d.name, 'black pepper');
-    assert.equal(d.note, '少許');
-    assert.equal(d.deficit, 0);
-    assert.equal(d.vague, true);
-  });
-  it('aggregate keeps vague items once, as notes', () => {
-    const out = aggregateShortages([[pepper], [{ ...pepper, name: 'Black pepper (a pinch)' }]]);
-    assert.equal(out.length, 1);
-    assert.equal(out[0]!.name, 'black pepper');
-  });
-  it('shortages already on the list (even count vs mass) are not "missing"', () => {
-    const list = [
-      { name: 'Tomato', quantity: 3, unit: 'pcs' },
-      { name: 'Egg', quantity: 6, unit: 'pcs' },
-      { name: 'Rice', quantity: 440, unit: 'g' },
-    ];
-    const shorts = [
-      { name: '番茄', needed: 300, available: 0, unit: 'g' },
-      { name: 'Tomato', needed: 300, available: 0, unit: 'g' },
-      { name: 'Egg', needed: 4, available: 0, unit: 'pcs' },
-      { name: 'Rice', needed: 150, available: 0, unit: 'g' },
-      { name: 'Garlic', needed: 2, available: 0, unit: 'clove' },
-    ];
-    assert.deepEqual(shortagesNotOnList(shorts, list).map((s) => s.name), ['番茄', 'Garlic']);
-    assert.equal(shortagesOnList(shorts, list).length, 3);
-    assert.equal(isShortageOnList({ ...pepper, name: 'Rice (a pinch)' }, list), true);
-    assert.equal(isShortageOnList({ name: 'Milk', needed: 1, available: 0, unit: 'l', onShoppingList: true }, []), true);
+describe('recipe steps', () => {
+  it('a 3-line manual recipe is sent as-is (no client split on save)', () => {
+    const src = readFileSync(join(root, 'src/components/RecipeManager.tsx'), 'utf8');
+    const text = 'Chop onions\nFry for 5 min\nServe';
+    // The textarea handler stores the raw text and save passes it through untouched.
+    assert.match(src, /const instructions = text as unknown as string\[\]/);
+    assert.match(src, /instructions: newRecipe\.instructions,/);
+    assert.doesNotMatch(src, /instructions: splitInstructionSteps\((newRecipe|selectedRecipe)\.instructions\)/);
+    // Display-only splitting still yields 3 steps from the same text.
+    assert.equal(splitInstructionSteps(text).length, 3);
   });
 });

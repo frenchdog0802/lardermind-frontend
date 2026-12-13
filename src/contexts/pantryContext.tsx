@@ -423,7 +423,7 @@ export function PantryProvider({
     setRecipes(prev => prev.map(r => r.id === recipe.id ? normalized : r));
 
     void runOptimisticWrite(
-      () => recipeApi.update(recipe.id, serializeRecipeForApi(normalized) as Partial<Recipe>),
+      () => recipeApi.update(recipe.id, serializeRecipeForApi(recipe) as Partial<Recipe>),
       () => {
         if (previous) setRecipes(prev => prev.map(r => r.id === previous.id ? previous : r));
         else void fetchAllRecipes({ force: true });

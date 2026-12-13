@@ -124,7 +124,7 @@ interface ResponseCardData {
   suggestions?: Array<{
     recipeId?: string;
     recipeName?: string;
-    matchScore?: number;
+    matchScore?: number | null;
     missingIngredients?: string[];
     /** Legacy backend field; prefer recipeName */
     meal_name?: string;
@@ -1464,7 +1464,7 @@ export function AICookingAssistant({
                     )}
                     {message.type === 'meal_suggestions' && message.cardData && (
                       <div className="mt-3 bg-surface border border-line rounded-xl p-4">
-                        <p className="font-medium text-ink mb-2">Meal suggestions</p>
+                        <p className="font-medium text-ink mb-2">{t('ai.mealSuggestions')}</p>
                         <ul className="space-y-2">
                           {(message.cardData.suggestions ?? []).map((s, index) => {
                             const name = s.recipeName ?? s.meal_name;
@@ -1472,9 +1472,9 @@ export function AICookingAssistant({
                             return (
                             <li key={index} className="text-sm text-ink flex justify-between">
                               <span>{name}</span>
-                              <span className="text-muted">
-                                {pct != null ? `${pct}% match` : '—'}
-                              </span>
+                              {pct != null && (
+                                <span className="text-muted">{t('ai.matchPercent', { pct })}</span>
+                              )}
                             </li>
                             );
                           })}

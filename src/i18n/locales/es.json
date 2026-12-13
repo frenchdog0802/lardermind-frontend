@@ -236,7 +236,12 @@
     "deleteRecipeAria": "Eliminar receta",
     "cookHint": "¡Cocina algo delicioso hoy!",
     "remove": "Quitar",
-    "onListSummary": "Ya está en tu lista de compras: {{summary}}{{extra}}"
+    "onListSummary": "Ya está en tu lista de compras: {{summary}}{{extra}}",
+    "toTasteSummary": "Al gusto: {{summary}}{{extra}}",
+    "bannerNeed": "Necesitas ({{count}})",
+    "bannerOnList": "Ya en tu lista ({{count}})",
+    "bannerToTaste": "Al gusto ({{count}})",
+    "bannerAlreadyListed": "ya hay {{qty}} en la lista"
   },
   "pantry": {
     "itemCount_one": "{{count}} artículo",
@@ -537,7 +542,8 @@
     "statusRecipes": "Buscando entre las recetas…",
     "statusDefault": "Trabajando en ello…",
     "approvalInterrupted": "Esa aprobación se interrumpió antes de terminar. No la volví a ejecutar. Revisa tu cocina y vuelve a pedirlo si falta algo.",
-    "changesRejected": "No hice esos cambios."
+    "changesRejected": "No hice esos cambios.",
+    "matchPercent": "{{pct}}% de coincidencia"
   },
   "setupGuide": {
     "title": "Guía de configuración",
@@ -745,5 +751,12 @@
     "monthly": "Suscribirse mensual — $4.99",
     "yearly": "Suscribirse anual — $39.99",
     "checkoutError": "No se pudo iniciar el pago"
+  },
+  "folders": {
+    "uncategorized": "Sin categoría",
+    "favorites": "Favoritos",
+    "breakfast": "Desayuno",
+    "lunch": "Almuerzo",
+    "dinner": "Cena"
   }
 }

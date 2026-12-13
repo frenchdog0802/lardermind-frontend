@@ -236,7 +236,12 @@
     "deleteRecipeAria": "レシピを削除",
     "cookHint": "今日は美味しいものを作りましょう！",
     "remove": "削除",
-    "onListSummary": "すでに買い物リストにあります：{{summary}}{{extra}}"
+    "onListSummary": "すでに買い物リストにあります：{{summary}}{{extra}}",
+    "toTasteSummary": "お好みで：{{summary}}{{extra}}",
+    "bannerNeed": "必要（{{count}}）",
+    "bannerOnList": "買い物リストにあり（{{count}}）",
+    "bannerToTaste": "お好みで（{{count}}）",
+    "bannerAlreadyListed": "リストに {{qty}} あり"
   },
   "pantry": {
     "itemCount_other": "{{count}}個",
@@ -387,7 +392,7 @@
     "ingredients": "材料",
     "instructions": "作り方",
     "preferencesSaved": "設定を保存しました",
-    "mealSuggestions": "料理の提案",
+    "mealSuggestions": "食事のおすすめ",
     "placeholder": "料理、パントリー、献立について聞いてみましょう…",
     "welcome": "下の候補を選ぶか、聞きたいことを入力してください。",
     "greetingHi": "こんにちは、{{name}}さん",
@@ -531,7 +536,8 @@
     "statusRecipes": "レシピを探しています…",
     "statusDefault": "処理しています…",
     "approvalInterrupted": "その承認は完了前に中断されました。再実行はしていません。キッチンを確認し、足りないものがあればもう一度依頼してください。",
-    "changesRejected": "それらの変更は行っていません。"
+    "changesRejected": "それらの変更は行っていません。",
+    "matchPercent": "{{pct}}% 一致"
   },
   "setupGuide": {
     "title": "セットアップガイド",
@@ -739,5 +745,12 @@
     "monthly": "月額で登録 — $4.99",
     "yearly": "年額で登録 — $39.99",
     "checkoutError": "チェックアウトを開始できませんでした"
+  },
+  "folders": {
+    "uncategorized": "未分類",
+    "favorites": "お気に入り",
+    "breakfast": "朝食",
+    "lunch": "昼食",
+    "dinner": "夕食"
   }
 }

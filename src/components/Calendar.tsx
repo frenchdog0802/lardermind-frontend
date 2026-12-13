@@ -12,6 +12,7 @@ import {
   MealAvailabilityStatus,
   MealConfirmShortage,
   MealPlan,
+  MealPlanAvailabilityResult,
   Recipe,
 } from '../api/types';
 import { recipeApi } from '../api/recipes';
@@ -24,18 +25,10 @@ import {
   mealTypePresence,
   parseLocalDate,
   relativeDayKey,
-  shortageRangeLabel,
   startOfWeekLocal,
   weekdayLabels,
 } from '../utils/calendarDates';
-import {
-  planRangeShortages,
-  isVagueShortage,
-  shortageDisplay,
-  shortagesNotOnList,
-  shortagesOnList,
-  qtyStillToBuy,
-} from '../utils/shortages';
+import { bannerViewModel, missingForDay, shortageText } from '../utils/shortages';
 interface CalendarProps {
   onBack: () => void;
   onOpenMenu?: () => void;
@@ -60,8 +53,6 @@ export function Calendar({
     mealPlansLoading,
     recipesLoading,
     fetchAllShoppingListItems,
-    addShoppingListItem,
-    shoppingList,
     pantryItems,
   } = usePantry();
   // Recipes fetched on demand for a meal plan whose recipe is not in the context list.
@@ -116,10 +107,20 @@ export function Calendar({
   // New state for notification
   const [showNotification, setShowNotification] = useState(false);
   const [notificationMessage, setNotificationMessage] = useState('');
-  const [notificationShortages, setNotificationShortages] = useState<MealConfirmShortage[] | null>(null);
-  const [availabilityByMealId, setAvailabilityByMealId] = useState<Record<string, MealAvailabilityEntry>>({});
-  const [weekShortages, setWeekShortages] = useState<MealConfirmShortage[]>([]);
-  const [shortageRange, setShortageRange] = useState<{ from: string; to: string } | null>(null);
+  // Visible-week availability (banner + day lines) and, in month view, month availability (dots).
+  const [weekAvail, setWeekAvail] = useState<MealPlanAvailabilityResult | null>(null);
+  const [monthMeals, setMonthMeals] = useState<MealAvailabilityEntry[]>([]);
+  const weekVersionRef = useRef<string | null>(null);
+  const monthVersionRef = useRef<string | null>(null);
+  const availabilityByMealId = useMemo(() => {
+    const map: Record<string, MealAvailabilityEntry> = {};
+    for (const e of monthMeals) map[e.meal_plan_id] = e;
+    for (const e of weekAvail?.meals ?? []) map[e.meal_plan_id] = e;
+    return map;
+  }, [weekAvail, monthMeals]);
+  const banner = weekAvail?.banner;
+  const bannerView = useMemo(() => (banner ? bannerViewModel(banner) : null), [banner]);
+  const apiLang = i18n.language?.toLowerCase().startsWith('zh') ? 'zh' : 'en';
   const [addingShopping, setAddingShopping] = useState(false);
   // Get number of days in current month
   const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
@@ -166,41 +167,52 @@ export function Calendar({
   const availabilityRequestRef = useRef(0);
   const availabilityAbortRef = useRef<AbortController | null>(null);
 
+  const monthRange = useMemo(
+    () => ({
+      from: formatDateString(currentYear, currentMonth, 1),
+      to: formatDateString(currentYear, currentMonth, daysInMonth),
+    }),
+    [currentYear, currentMonth, daysInMonth],
+  );
+
   const refreshAvailability = useCallback(async () => {
     availabilityAbortRef.current?.abort();
     const controller = new AbortController();
     availabilityAbortRef.current = controller;
     const requestId = ++availabilityRequestRef.current;
+    const stale = () => requestId !== availabilityRequestRef.current || controller.signal.aborted;
+    // EXACTLY the visible week: the banner covers this range and nothing else.
     const week = getWeekBounds();
-    const monthFrom = formatDateString(currentYear, currentMonth, 1);
-    const monthTo = formatDateString(currentYear, currentMonth, daysInMonth);
-    const from = week.from < monthFrom ? week.from : monthFrom;
-    // Plans can run past the visible week (and month), so look two weeks ahead.
-    const weekPlus = new Date(currentWeekStart);
-    weekPlus.setDate(currentWeekStart.getDate() + 20);
-    const planTo = formatDateObj(weekPlus);
-    const to = [week.to, monthTo, planTo].sort().pop() as string;
     try {
-      const res = await mealPlanApi.availability(from, to, { signal: controller.signal });
-      if (requestId !== availabilityRequestRef.current || controller.signal.aborted) return;
+      const res = await mealPlanApi.availability(week.from, week.to, { signal: controller.signal, lang: apiLang });
+      if (stale()) return;
       if (res.success && res.data) {
-        const map: Record<string, MealAvailabilityEntry> = {};
-        for (const entry of res.data.meals ?? []) {
-          map[entry.meal_plan_id] = entry;
+        // Only re-render when the server's input hash changed.
+        const v = res.data.version ?? null;
+        if (v === null || v !== weekVersionRef.current) {
+          weekVersionRef.current = v;
+          setWeekAvail(res.data);
         }
-        setAvailabilityByMealId(map);
-        // Banner = plan-range totals (this week and any later planned days, e.g. a
-        // Sunday that falls in the next calendar week), built from the same per-meal
-        // deficits the rows show, so banner, rows and shopping list agree.
-        const range = planRangeShortages(res.data.meals ?? [], week.from);
-        setWeekShortages(range.shortages);
-        setShortageRange(range.from && range.to ? { from: range.from, to: range.to } : null);
+      }
+      if (viewMode === 'calendar') {
+        const mres = await mealPlanApi.availability(monthRange.from, monthRange.to, {
+          signal: controller.signal,
+          lang: apiLang,
+        });
+        if (stale()) return;
+        if (mres.success && mres.data) {
+          const v = mres.data.version ?? null;
+          if (v === null || v !== monthVersionRef.current) {
+            monthVersionRef.current = v;
+            setMonthMeals(mres.data.meals ?? []);
+          }
+        }
       }
     } catch (err) {
       if (controller.signal.aborted || (err as { name?: string })?.name === 'AbortError') return;
       console.error('Failed to load meal availability:', err);
     }
-  }, [getWeekBounds, currentYear, currentMonth, daysInMonth, currentWeekStart]);
+  }, [getWeekBounds, monthRange, viewMode, apiLang]);
 
   // Re-runs when the visible range or the plans change; the previous request is cancelled.
   // Plan mutations (add / delete / confirm / skip) all change `mealPlans`, so they land here.
@@ -224,58 +236,34 @@ export function Calendar({
     }
   };
 
-  const showToast = (message: string, opts?: { shortages?: MealConfirmShortage[]; durationMs?: number }) => {
+  const showToast = (message: string, opts?: { durationMs?: number }) => {
     clearNotificationTimer();
     setNotificationMessage(message);
-    setNotificationShortages(opts?.shortages ?? null);
     setShowNotification(true);
     notificationTimerRef.current = setTimeout(() => {
       setShowNotification(false);
-      setNotificationShortages(null);
     }, opts?.durationMs ?? 5000);
   };
 
-  const addShortagesToShopping = async (shortages: MealConfirmShortage[]) => {
-    if (!shortages.length || addingShopping) return;
+  // One POST adds exactly banner.need for the visible week; re-render from the availability it returns.
+  const addMissingToShopping = async () => {
+    if (addingShopping) return;
     setAddingShopping(true);
     try {
-      // Server merges qty by CI name + unit onto unchecked rows (closed-loop QA #2).
-      // Merge identical name+unit shortages client-side (the server would merge them
-      // anyway) so the adds can run in parallel without racing on the same row.
-      const merged = new Map<string, { s: MealConfirmShortage; qty: number }>();
-      for (const s of shortages) {
-        const need = Math.max(0, s.needed - (s.available ?? 0)) || s.needed;
-        if (need <= 0) continue;
-        const key = [s.name.trim().toLowerCase(), s.unit, s.ingredient_id ?? ''].join('|');
-        const existing = merged.get(key);
-        if (existing) existing.qty += need;
-        else merged.set(key, { s, qty: need });
-      }
-      // Only the part not already on the (unchecked) list: one source of truth with the
-      // calendar deficits, so repeated / per-meal adds never inflate the list.
-      for (const [key, entry] of [...merged]) {
-        const remaining = qtyStillToBuy(entry.s.name, entry.s.unit, entry.qty, shoppingList);
-        if (remaining <= 0) merged.delete(key);
-        else entry.qty = remaining;
-      }
-      await Promise.all(
-        [...merged.values()].map(({ s, qty }) =>
-          addShoppingListItem({
-            name: s.name,
-            quantity: qty,
-            unit: s.unit,
-            checked: false,
-            ...(s.ingredient_id ? { ingredient_id: s.ingredient_id } : {}),
-          }),
-        ),
-      );
-      const added = merged.size;
-      if (added > 0) {
-        showToast(t('calendar.addedToShopping', { count: added }), { durationMs: 3500 });
-        await fetchAllShoppingListItems({ force: true });
-        await refreshAvailability();
-      } else {
-        showToast(t('calendar.nothingToAdd'), { durationMs: 3500 });
+      const week = getWeekBounds();
+      const res = await mealPlanApi.shortagesToShopping(week.from, week.to, apiLang);
+      if (res.success && res.data) {
+        const avail = res.data.availability;
+        if (avail) {
+          weekVersionRef.current = avail.version ?? null;
+          setWeekAvail(avail);
+        }
+        if (res.data.addedCount > 0) {
+          showToast(t('calendar.addedToShopping', { count: res.data.addedCount }), { durationMs: 3500 });
+          await fetchAllShoppingListItems({ force: true });
+        } else {
+          showToast(t('calendar.nothingToAdd'), { durationMs: 3500 });
+        }
       }
     } catch (err) {
       console.error('Failed to add shortages to shopping:', err);
@@ -314,30 +302,10 @@ export function Calendar({
     t(`calendar.${stockTitleKey(status, hasLinkedRecipe(item))}`);
 
   const formatShortageSummary = (shortages: MealConfirmShortage[]) => {
-    const summary = shortages
-      .slice(0, 3)
-      .map((s) => {
-        const d = shortageDisplay(s);
-        if (d.vague) return d.note ? `${d.name} ${d.note}` : d.name;
-        return `${d.name} (${d.deficit}${s.unit})`;
-      })
-      .join('; ');
+    const summary = shortages.slice(0, 3).map(shortageText).join('; ');
     const extra = shortages.length > 3 ? ` +${shortages.length - 3}` : '';
     return { summary, extra };
   };
-  // Banner lists names only: quantities summed over several meals can't be reconciled with the
-  // shopping list (which merges against pantry stock server-side), so we don't show a number.
-  const formatShortageNames = (shortages: MealConfirmShortage[]) => {
-    // Real quantities first, vague "a pinch" items after them.
-    const ordered = [...shortages].sort((a, b) => Number(isVagueShortage(a)) - Number(isVagueShortage(b)));
-    return {
-      summary: ordered.slice(0, 3).map((s) => shortageDisplay(s).name).join('; '),
-      extra: ordered.length > 3 ? ` +${ordered.length - 3}` : '',
-    };
-  };
-  // Vague items (a pinch of pepper) have no quantity to buy, so they never drive the add button.
-  const buyableShortages = (shortages: MealConfirmShortage[]) =>
-    shortagesNotOnList(shortages, shoppingList).filter((s) => !isVagueShortage(s));
   // Get cooking history for selected date
   // Cooking history for the selected date, grouped by meal type (memoised).
   const selectedDayMeals = useMemo(
@@ -436,10 +404,7 @@ export function Calendar({
   const showShortageTip = (shortages: MealConfirmShortage[]) => {
     if (!shortages.length) return;
     const { summary, extra } = formatShortageSummary(shortages);
-    showToast(t('calendar.shortage', { summary, extra }), {
-      shortages,
-      durationMs: 8000,
-    });
+    showToast(t('calendar.shortage', { summary, extra }), { durationMs: 8000 });
   };
 
   const handleConfirmMeal = async (item: MealPlan, e?: { stopPropagation: () => void }) => {
@@ -825,48 +790,54 @@ export function Calendar({
                 <ChevronRightIcon size={16} className="ml-0.5" />
               </button>
             </div>
-            {weekShortages.length > 0 && (
+            {bannerView && (bannerView.need.count > 0 || bannerView.onList.count > 0 || bannerView.toTaste.count > 0) && (
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3 py-2.5">
                 <div className="text-xs text-muted min-w-0 basis-full sm:basis-0 sm:flex-1 space-y-0.5" data-testid="week-shortage-banner">
-                  {(() => {
-                    const missing = shortagesNotOnList(weekShortages, shoppingList);
-                    const onList = shortagesOnList(weekShortages, shoppingList);
-                    const lines: string[] = [];
-                    if (missing.length > 0) {
-                      const { summary, extra } = formatShortageNames(missing);
-                      if (!shortageRange) lines.push(t('calendar.missingSummary', { summary, extra }));
-                      else {
-                        const range = shortageRangeLabel(shortageRange.from, shortageRange.to, {
-                          relative: key => t(`common.${key}`),
-                          short: (d, withWeekday) =>
-                            d.toLocaleDateString(dateLocale(i18n.language), {
-                              ...(withWeekday ? { weekday: 'short' as const } : {}),
-                              month: 'short',
-                              day: 'numeric',
-                            }),
-                          range: (from, to) => t('calendar.planRange', { from, to }),
-                        });
-                        lines.push(t('calendar.missingSummaryRange', { range, summary, extra }));
-                      }
-                    }
-                    if (onList.length > 0) {
-                      const { summary, extra } = formatShortageNames(onList);
-                      lines.push(t('calendar.onListSummary', { summary, extra }));
-                    }
-                    return lines.map((line, i) => <p key={i}>{line}</p>);
-                  })()}
+                  {bannerView.need.count > 0 && (
+                    <div data-testid="banner-need">
+                      <p className="font-medium text-ink">{t('calendar.bannerNeed', { count: bannerView.need.count })}</p>
+                      <ul>
+                        {bannerView.need.lines.map((l) => (
+                          <li key={l.key}>
+                            {l.text}
+                            {l.listed ? ` (${t('calendar.bannerAlreadyListed', { qty: l.listed })})` : ''}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {bannerView.onList.count > 0 && (
+                    <div data-testid="banner-onList">
+                      <p className="font-medium text-ink">{t('calendar.bannerOnList', { count: bannerView.onList.count })}</p>
+                      <ul>
+                        {bannerView.onList.lines.map((l) => (
+                          <li key={l.key}>{l.text}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {bannerView.toTaste.count > 0 && (
+                    <div data-testid="banner-toTaste">
+                      <p className="font-medium text-ink">{t('calendar.bannerToTaste', { count: bannerView.toTaste.count })}</p>
+                      <ul>
+                        {bannerView.toTaste.lines.map((l) => (
+                          <li key={l.key}>{l.text}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
-                {buyableShortages(weekShortages).length > 0 ? (
+                {bannerView.need.count > 0 ? (
                   <button
                     type="button"
                     disabled={addingShopping}
-                    onClick={() => void addShortagesToShopping(buyableShortages(weekShortages))}
+                    onClick={() => void addMissingToShopping()}
                     className="flex items-center gap-1.5 text-sm font-medium text-white bg-herb hover:bg-herb active:bg-herb-deep px-3 py-1.5 rounded-xl disabled:opacity-60"
                   >
                     <ShoppingCartIcon size={14} />
                     {t('calendar.addAllMissing')}
                   </button>
-                ) : shortagesNotOnList(weekShortages, shoppingList).length === 0 ? (
+                ) : bannerView.onList.count > 0 ? (
                   <span className="text-xs font-medium text-herb">{t('calendar.alreadyOnList')}</span>
                 ) : null}
               </div>
@@ -932,31 +903,14 @@ export function Calendar({
                                 </p>
                                 {avail?.status === 'short' && avail.shortages.length > 0 && (
                                   <div className="mt-2">
-                                    {shortagesNotOnList(avail.shortages, shoppingList).length > 0 && (
+                                    {missingForDay(avail.shortages).length > 0 ? (
                                       <p className="text-xs text-red-600">
                                         {(() => {
-                                          const { summary, extra } = formatShortageSummary(
-                                            shortagesNotOnList(avail.shortages, shoppingList),
-                                          );
+                                          const { summary, extra } = formatShortageSummary(missingForDay(avail.shortages));
                                           return t('calendar.missingSummary', { summary, extra });
                                         })()}
                                       </p>
-                                    )}
-                                    {buyableShortages(avail.shortages).length > 0 && (
-                                      <button
-                                        type="button"
-                                        disabled={addingShopping}
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          void addShortagesToShopping(buyableShortages(avail.shortages));
-                                        }}
-                                        className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-herb hover:text-herb-deep"
-                                      >
-                                        <ShoppingCartIcon size={12} />
-                                        {t('calendar.addMissingToShopping')}
-                                      </button>
-                                    )}
-                                    {shortagesNotOnList(avail.shortages, shoppingList).length === 0 && (
+                                    ) : (
                                       <p className="mt-1.5 inline-flex items-center gap-1 text-xs text-muted" data-testid="on-shopping-list">
                                         <ShoppingCartIcon size={12} />
                                         {t('calendar.onShoppingList')}
@@ -1075,25 +1029,20 @@ export function Calendar({
                                   {item.status === 'SKIPPED' && t('calendar.statusDidntCook')}
                                 </p>
                               )}
-                              {avail?.status === 'short' && buyableShortages(avail.shortages).length > 0 && (
-                                <button
-                                  type="button"
-                                  disabled={addingShopping}
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    void addShortagesToShopping(buyableShortages(avail.shortages));
-                                  }}
-                                  className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-herb"
-                                >
-                                  <ShoppingCartIcon size={12} />
-                                  {t('calendar.addMissingToShopping')}
-                                </button>
-                              )}
-                              {avail?.status === 'short' && avail.shortages.length > 0 && shortagesNotOnList(avail.shortages, shoppingList).length === 0 && (
-                                <p className="mt-1 inline-flex items-center gap-1 text-xs text-muted" data-testid="on-shopping-list">
-                                  <ShoppingCartIcon size={12} />
-                                  {t('calendar.onShoppingList')}
-                                </p>
+                              {avail?.status === 'short' && avail.shortages.length > 0 && (
+                                missingForDay(avail.shortages).length > 0 ? (
+                                  <p className="mt-1 text-xs text-red-600">
+                                    {(() => {
+                                      const { summary, extra } = formatShortageSummary(missingForDay(avail.shortages));
+                                      return t('calendar.missingSummary', { summary, extra });
+                                    })()}
+                                  </p>
+                                ) : (
+                                  <p className="mt-1 inline-flex items-center gap-1 text-xs text-muted" data-testid="on-shopping-list">
+                                    <ShoppingCartIcon size={12} />
+                                    {t('calendar.onShoppingList')}
+                                  </p>
+                                )
                               )}
                             </div>
                           </div>
@@ -1152,24 +1101,12 @@ export function Calendar({
               <p className="text-sm font-medium text-ink">
                 {notificationMessage}
               </p>
-              {notificationShortages && notificationShortages.length > 0 && (
-                <button
-                  type="button"
-                  disabled={addingShopping}
-                  onClick={() => void addShortagesToShopping(notificationShortages)}
-                  className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-herb hover:text-herb-deep disabled:opacity-60"
-                >
-                  <ShoppingCartIcon size={12} />
-                  {t('calendar.addMissingToShopping')}
-                </button>
-              )}
             </div>
             <button
               onClick={() => {
                 clearNotificationTimer();
                 setShowNotification(false);
                 setNotificationMessage('');
-                setNotificationShortages(null);
               }}
               className="text-muted hover:text-ink transition"
             >

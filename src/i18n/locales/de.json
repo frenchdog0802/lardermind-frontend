@@ -236,7 +236,12 @@
     "deleteRecipeAria": "Rezept löschen",
     "cookHint": "Koch heute etwas Leckeres!",
     "remove": "Entfernen",
-    "onListSummary": "Schon auf deiner Einkaufsliste: {{summary}}{{extra}}"
+    "onListSummary": "Schon auf deiner Einkaufsliste: {{summary}}{{extra}}",
+    "toTasteSummary": "Nach Geschmack: {{summary}}{{extra}}",
+    "bannerNeed": "Benötigt ({{count}})",
+    "bannerOnList": "Schon auf deiner Liste ({{count}})",
+    "bannerToTaste": "Nach Geschmack ({{count}})",
+    "bannerAlreadyListed": "schon {{qty}} auf der Liste"
   },
   "pantry": {
     "itemCount_one": "{{count}} Artikel",
@@ -536,7 +541,8 @@
     "statusRecipes": "Durchsuche die Rezepte…",
     "statusDefault": "Ich arbeite daran…",
     "approvalInterrupted": "Diese Freigabe wurde vor dem Abschluss unterbrochen. Ich habe sie nicht erneut ausgeführt. Prüfe deine Küche und frage erneut, falls etwas fehlt.",
-    "changesRejected": "Ich habe diese Änderungen nicht vorgenommen."
+    "changesRejected": "Ich habe diese Änderungen nicht vorgenommen.",
+    "matchPercent": "{{pct}} % Übereinstimmung"
   },
   "setupGuide": {
     "title": "Einrichtungsassistent",
@@ -744,5 +750,12 @@
     "monthly": "Monatlich abonnieren — 4,99 $",
     "yearly": "Jährlich abonnieren — 39,99 $",
     "checkoutError": "Checkout konnte nicht gestartet werden"
+  },
+  "folders": {
+    "uncategorized": "Ohne Kategorie",
+    "favorites": "Favoriten",
+    "breakfast": "Frühstück",
+    "lunch": "Mittagessen",
+    "dinner": "Abendessen"
   }
 }

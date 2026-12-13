@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { qtyStillToBuy, shortagesNotOnList } from '../utils/shortages.ts';
 import { approvalToolTitleKey } from '../utils/approvalTitle.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -121,28 +120,11 @@ describe('checkout return', () => {
   });
 });
 
-describe('shopping list quantities stay consistent with the calendar', () => {
-  it('only the uncovered remainder is added (list 1 clove + need 4 -> add 3, not 4)', () => {
-    const list = [{ name: 'Garlic', quantity: 1, unit: 'clove', checked: false }];
-    assert.equal(qtyStillToBuy('garlic', 'clove', 4, list), 3);
-    assert.equal(qtyStillToBuy('garlic', 'clove', 1, list), 0);
-    assert.equal(qtyStillToBuy('cinnamon', 'g', 2, list), 2);
-  });
-
-  it('converts compatible units and ignores checked rows', () => {
-    const list = [
-      { name: 'Cinnamon', quantity: 0.5, unit: 'g', checked: true },
-      { name: 'Flour', quantity: 0.5, unit: 'kg', checked: false },
-    ];
-    assert.equal(qtyStillToBuy('cinnamon', 'g', 2, list), 2);
-    assert.equal(qtyStillToBuy('flour', 'g', 800, list), 300);
-    const short = [{ name: 'Flour', needed: 800, available: 0, unit: 'g' }];
-    assert.equal(shortagesNotOnList(short, list).length, 1);
-    assert.equal(shortagesNotOnList(short, [{ name: 'Flour', quantity: 1, unit: 'kg', checked: false }]).length, 0);
-  });
-
-  it('Calendar add-to-shopping goes through qtyStillToBuy', () => {
-    assert.match(read('src/components/Calendar.tsx'), /qtyStillToBuy\(/);
+describe('calendar shortages come from the backend', () => {
+  it('Calendar has no client-side matching and adds via a single endpoint', () => {
+    const src = read('src/components/Calendar.tsx');
+    assert.doesNotMatch(src, /qtyStillToBuy|shortagesNotOnList|NAME_ALIASES/);
+    assert.match(src, /shortagesToShopping\(/);
   });
 });
 

@@ -236,7 +236,12 @@
     "deleteRecipeAria": "Supprimer la recette",
     "cookHint": "Cuisine quelque chose de délicieux aujourd’hui !",
     "remove": "Retirer",
-    "onListSummary": "Déjà sur ta liste de courses : {{summary}}{{extra}}"
+    "onListSummary": "Déjà sur ta liste de courses : {{summary}}{{extra}}",
+    "toTasteSummary": "Selon le goût : {{summary}}{{extra}}",
+    "bannerNeed": "À acheter ({{count}})",
+    "bannerOnList": "Déjà sur ta liste ({{count}})",
+    "bannerToTaste": "Selon le goût ({{count}})",
+    "bannerAlreadyListed": "déjà {{qty}} sur la liste"
   },
   "pantry": {
     "itemCount_one": "{{count}} article",
@@ -393,7 +398,7 @@
     "ingredients": "Ingrédients",
     "instructions": "Préparation",
     "preferencesSaved": "Préférences enregistrées",
-    "mealSuggestions": "Idées de repas",
+    "mealSuggestions": "Suggestions de repas",
     "placeholder": "Pose une question sur la cuisine, le garde-manger ou la planification…",
     "welcome": "Choisis une suggestion ci-dessous, ou écris simplement ce dont tu as besoin.",
     "greetingHi": "Salut, {{name}}",
@@ -537,7 +542,8 @@
     "statusRecipes": "Je parcours les recettes…",
     "statusDefault": "J'y travaille…",
     "approvalInterrupted": "Cette approbation a été interrompue avant la fin. Je ne l'ai pas relancée. Vérifie ta cuisine et redemande si quelque chose manque.",
-    "changesRejected": "Je n'ai pas effectué ces modifications."
+    "changesRejected": "Je n'ai pas effectué ces modifications.",
+    "matchPercent": "{{pct}} % de correspondance"
   },
   "setupGuide": {
     "title": "Guide de démarrage",
@@ -745,5 +751,12 @@
     "monthly": "S’abonner au mois — 4,99 $",
     "yearly": "S’abonner à l’année — 39,99 $",
     "checkoutError": "Impossible de démarrer le paiement"
+  },
+  "folders": {
+    "uncategorized": "Non classé",
+    "favorites": "Favoris",
+    "breakfast": "Petit-déjeuner",
+    "lunch": "Déjeuner",
+    "dinner": "Dîner"
   }
 }

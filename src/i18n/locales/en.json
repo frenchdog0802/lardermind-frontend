@@ -236,7 +236,12 @@
     "deleteRecipeAria": "Delete recipe",
     "cookHint": "Cook something delicious today!",
     "remove": "Remove",
-    "onListSummary": "Already on your shopping list: {{summary}}{{extra}}"
+    "onListSummary": "Already on your shopping list: {{summary}}{{extra}}",
+    "toTasteSummary": "To taste: {{summary}}{{extra}}",
+    "bannerNeed": "Need ({{count}})",
+    "bannerOnList": "Already on your list ({{count}})",
+    "bannerToTaste": "To taste ({{count}})",
+    "bannerAlreadyListed": "already {{qty}} on the list"
   },
   "pantry": {
     "itemCount_one": "{{count}} item",
@@ -536,7 +541,8 @@
     "statusRecipes": "Looking through recipes…",
     "statusDefault": "Working on it…",
     "approvalInterrupted": "That approval was interrupted before it finished. I did not run it again. Check your kitchen and ask again if something is missing.",
-    "changesRejected": "I did not make those changes."
+    "changesRejected": "I did not make those changes.",
+    "matchPercent": "{{pct}}% match"
   },
   "setupGuide": {
     "title": "Setup guide",
@@ -744,5 +750,12 @@
     "monthly": "Subscribe monthly — $4.99",
     "yearly": "Subscribe yearly — $39.99",
     "checkoutError": "Unable to start checkout"
+  },
+  "folders": {
+    "uncategorized": "Uncategorized",
+    "favorites": "Favorites",
+    "breakfast": "Breakfast",
+    "lunch": "Lunch",
+    "dinner": "Dinner"
   }
 }

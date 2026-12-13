@@ -236,7 +236,12 @@
     "deleteRecipeAria": "刪除食譜",
     "cookHint": "今天來煮點好吃的吧！",
     "remove": "移除",
-    "onListSummary": "已在購物清單：{{summary}}{{extra}}"
+    "onListSummary": "已在購物清單：{{summary}}{{extra}}",
+    "toTasteSummary": "依口味添加：{{summary}}{{extra}}",
+    "bannerNeed": "還需購買（{{count}}）",
+    "bannerOnList": "已在購物清單（{{count}}）",
+    "bannerToTaste": "依口味添加（{{count}}）",
+    "bannerAlreadyListed": "清單中已有 {{qty}}"
   },
   "pantry": {
     "itemCount_other": "{{count}} 項食材",
@@ -531,7 +536,8 @@
     "statusRecipes": "正在翻閱食譜…",
     "statusDefault": "處理中…",
     "approvalInterrupted": "這個確認在完成前被中斷了，我沒有再次執行。請檢查你的廚房資料，若有缺漏請再告訴我。",
-    "changesRejected": "我沒有執行這些變更。"
+    "changesRejected": "我沒有執行這些變更。",
+    "matchPercent": "符合度 {{pct}}%"
   },
   "setupGuide": {
     "title": "設定指南",
@@ -739,5 +745,12 @@
     "monthly": "按月訂閱 — $4.99",
     "yearly": "按年訂閱 — $39.99",
     "checkoutError": "無法開始結帳"
+  },
+  "folders": {
+    "uncategorized": "未分類",
+    "favorites": "我的最愛",
+    "breakfast": "早餐",
+    "lunch": "午餐",
+    "dinner": "晚餐"
   }
 }

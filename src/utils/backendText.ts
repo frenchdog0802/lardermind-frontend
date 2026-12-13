@@ -38,8 +38,15 @@ export function localizeBackendText(t: T, text: string | undefined | null): stri
 }
 
 /** Default recipe folder created by the backend; shown in the UI language. */
-export function localizeFolderName(t: T, name: string): string {
-  return name.trim().toLowerCase() === 'uncategorized' ? t('recipes.uncategorized') : name;
+/**
+ * Default folders carry a `system_key` and are shown as t('folders.<key>'); user-created
+ * folders (`system_key: null`) are never translated. `undefined` = older backend: only the
+ * seeded "Uncategorized" name is mapped.
+ */
+export function localizeFolderName(t: T, name: string, systemKey?: string | null): string {
+  if (systemKey) return t(`folders.${systemKey}`);
+  if (systemKey === undefined && name.trim().toLowerCase() === 'uncategorized') return t('recipes.uncategorized');
+  return name;
 }
 
 const TOOL_STATUS_KEYS: Record<string, string> = {

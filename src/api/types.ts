@@ -50,6 +50,8 @@ export interface Folder {
     id: string;
     name: string;
     icon: string;
+    /** Set for the seeded default folders; null for user-created ones. */
+    system_key?: 'uncategorized' | 'favorites' | 'breakfast' | 'lunch' | 'dinner' | null;
 }
 
 export interface Recipe {
@@ -140,6 +142,11 @@ export interface MealConfirmShortage {
     unit: string;
     amount_note?: string | null;
     onShoppingList?: boolean;
+    /** Server-computed render fields (backend round 11). */
+    key?: string;
+    displayName?: string;
+    quantityLabel?: string;
+    vague?: boolean;
 }
 
 export interface ConfirmMealPlanResult {
@@ -164,11 +171,46 @@ export interface MealAvailabilityEntry {
     meal_name?: string;
     status: MealAvailabilityStatus;
     shortages: MealConfirmShortage[];
+    /** Vague-only lines ("a pinch"); never missing. */
+    toTaste?: MealConfirmShortage[];
+}
+
+export interface BannerItem {
+    key: string;
+    name: string;
+    displayName: string;
+    quantity: number | null;
+    unit: string;
+    quantityLabel: string;
+    amount_note?: string;
+    listed?: { name: string; quantity: number; unit: string };
+    listedLabel?: string;
+    firstDate: string;
+    mealIds: string[];
+}
+
+export interface WeekBanner {
+    need: BannerItem[];
+    onList: BannerItem[];
+    toTaste: BannerItem[];
+    needCount: number;
+    onListCount: number;
+    toTasteCount: number;
 }
 
 export interface MealPlanAvailabilityResult {
     meals: MealAvailabilityEntry[];
     weekShortages: MealConfirmShortage[];
+    banner?: WeekBanner;
+    version?: string;
+}
+
+export interface ShortagesToShoppingResult {
+    addedCount: number;
+    items: unknown[];
+    skipped: Array<{ name: string; reason: string; meal_name?: string }>;
+    totalCount: number;
+    availability: MealPlanAvailabilityResult;
 }
 
 export interface RecipeSuggestion {

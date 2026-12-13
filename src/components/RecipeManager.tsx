@@ -194,12 +194,15 @@ export function RecipeManager({
   const hasRecipeImage = (recipe: Recipe | null | undefined) =>
     Boolean(recipe?.image?.url);
 
-  const getInstructionsText = (recipe: Recipe) =>
-    (recipe.instructions || []).join('\n');
+  // While editing, `instructions` holds the raw textarea string (cast); the backend normalises it.
+  const getInstructionsText = (recipe: Recipe) => {
+    const raw = recipe.instructions as unknown;
+    return typeof raw === 'string' ? raw : (recipe.instructions || []).join('\n');
+  };
 
   const setInstructionsFromText = (text: string, target: 'selected' | 'new') => {
-    // Keep blank lines while typing so Enter starts a new line; they are dropped on save.
-    const instructions = text.split(/\r?\n/);
+    // Raw text, unchanged: never split here or on save (the backend returns string[]).
+    const instructions = text as unknown as string[];
     if (target === 'selected' && selectedRecipe) {
       setSelectedRecipe({ ...selectedRecipe, instructions });
     } else {
@@ -500,9 +503,9 @@ export function RecipeManager({
         setNewRecipeError(t('recipes.ingredientNamesEmpty'));
         return;
       }
-      const cleanedRecipe = { ...selectedRecipe, ingredients: withDisplayedUnits(finalizeIngredients(selectedRecipe.ingredients, DEFAULT_RECIPE_UNIT)), instructions: splitInstructionSteps(selectedRecipe.instructions) };
+      const cleanedRecipe = { ...selectedRecipe, ingredients: withDisplayedUnits(finalizeIngredients(selectedRecipe.ingredients, DEFAULT_RECIPE_UNIT)), instructions: selectedRecipe.instructions };
       updateRecipe(cleanedRecipe);
-      setRecipes(prev => prev.map(r => r.id === cleanedRecipe.id ? cleanedRecipe : r));
+      setRecipes(prev => prev.map(r => r.id === cleanedRecipe.id ? { ...cleanedRecipe, instructions: splitInstructionSteps(cleanedRecipe.instructions) } : r));
       setSelectedRecipe(null);
       setIsEditing(false);
     } else {
@@ -514,7 +517,7 @@ export function RecipeManager({
       const recipeToAdd = {
         ...newRecipe,
         ingredients: withDisplayedUnits(finalizeIngredients(newRecipe.ingredients, DEFAULT_RECIPE_UNIT)),
-        instructions: splitInstructionSteps(newRecipe.instructions),
+        instructions: newRecipe.instructions,
         folder_id: newRecipe.folder_id || (currentFolder ? currentFolder.id : uncategorizedFolderId)
       };
       // addRecipe appends optimistically in the shared store; the effect above mirrors it here.
@@ -615,7 +618,7 @@ export function RecipeManager({
             {currentFolder && <>
               <ChevronRightIcon size={16} className="mx-2 text-muted" />
               <span className="text-ink font-medium">
-                {localizeFolderName(t, currentFolder.name)}
+                {localizeFolderName(t, currentFolder.name, currentFolder.system_key)}
               </span>
             </>}
           </div>
@@ -639,7 +642,7 @@ export function RecipeManager({
                   <div className="flex items-center mb-2">
                     <FolderIcon size={20} className="text-amber-500 mr-2" />
                     <h3 className="font-medium text-ink">
-                      {localizeFolderName(t, folder.name)}
+                      {localizeFolderName(t, folder.name, folder.system_key)}
                     </h3>
                   </div>
                   <p className="text-sm text-muted">
@@ -784,7 +787,7 @@ export function RecipeManager({
                       className="w-full p-3 border border-line rounded-xl bg-surface focus:outline-none focus:ring-2 focus:ring-herb/30 focus:border-transparent"
                     >
                       {(folders ?? []).map(folder => (
-                        <option key={folder.id} value={folder.id}>{localizeFolderName(t, folder.name)}</option>
+                        <option key={folder.id} value={folder.id}>{localizeFolderName(t, folder.name, folder.system_key)}</option>
                       ))}
                     </select>
                   </div>
@@ -893,7 +896,7 @@ export function RecipeManager({
                         {selectedRecipe.meal_name}
                       </h3>
                       <p className="text-sm text-muted mt-1">
-                        {t('recipes.folder')}: {(() => { const n = (folders ?? []).find(f => f.id === recipeFolderId(selectedRecipe))?.name; return n ? localizeFolderName(t, n) : '—'; })()}
+                        {t('recipes.folder')}: {(() => { const f = (folders ?? []).find(f => f.id === recipeFolderId(selectedRecipe)); return f ? localizeFolderName(t, f.name, f.system_key) : '—'; })()}
                       </p>
                     </div>
                   </div>
@@ -981,7 +984,7 @@ export function RecipeManager({
                     className="w-full p-3 border border-line rounded-xl bg-surface focus:outline-none focus:ring-2 focus:ring-herb/30 focus:border-transparent"
                   >
                     {(folders ?? []).map(folder => (
-                      <option key={folder.id} value={folder.id}>{localizeFolderName(t, folder.name)}</option>
+                      <option key={folder.id} value={folder.id}>{localizeFolderName(t, folder.name, folder.system_key)}</option>
                     ))}
                   </select>
                 </div>
@@ -1155,7 +1158,7 @@ export function RecipeManager({
               <h3 className="text-lg font-medium">{t('recipes.deleteCategory')}</h3>
             </div>
             <p className="text-muted mb-2">
-              {t('recipes.deleteCategoryConfirm', { name: folderToDelete ? localizeFolderName(t, folderToDelete.name) : '' })}
+              {t('recipes.deleteCategoryConfirm', { name: folderToDelete ? localizeFolderName(t, folderToDelete.name, folderToDelete.system_key) : '' })}
             </p>
             <p className="text-muted text-sm mb-6">
               {t('recipes.deleteCategoryNote')}

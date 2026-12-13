@@ -1,5 +1,5 @@
 import { api } from './client';
-import { ConfirmMealPlanResult, MealPlan, MealPlanAvailabilityResult } from './types';
+import { ConfirmMealPlanResult, MealPlan, MealPlanAvailabilityResult, ShortagesToShoppingResult } from './types';
 
 export const mealPlanApi = {
     list: (query?: string) =>
@@ -12,11 +12,21 @@ export const mealPlanApi = {
     pendingConfirm: () =>
         api.get<{ mealPlans?: MealPlan[] } | MealPlan[]>('/api/meal-plan/pending-confirm'),
 
-    availability: (from: string, to: string, init?: { signal?: AbortSignal }) =>
+    availability: (from: string, to: string, init?: { signal?: AbortSignal; lang?: string }) =>
         api.get<MealPlanAvailabilityResult>(
-            `/api/meal-plan/availability?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,
-            init,
+            `/api/meal-plan/availability?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}${
+                init?.lang ? `&lang=${encodeURIComponent(init.lang)}` : ''
+            }`,
+            init?.signal ? { signal: init.signal } : undefined,
         ),
+
+    /** Adds exactly banner.need in one batch; returns the refreshed availability. */
+    shortagesToShopping: (from: string, to: string, lang?: string) =>
+        api.post<ShortagesToShoppingResult>('/api/meal-plan/shortages-to-shopping', {
+            from,
+            to,
+            ...(lang ? { lang } : {}),
+        }),
 
     create: (data: Partial<MealPlan>) => api.post<MealPlan | { mealPlan?: MealPlan }>('/api/meal-plan', data),
 
