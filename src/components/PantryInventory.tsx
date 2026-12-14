@@ -8,6 +8,7 @@ import {
   type ChangeEvent,
 } from 'react';
 import { useTranslation } from 'react-i18next';
+import { planPromptDate } from '../utils/planPrompt';
 import {
   PlusIcon,
   MinusIcon,
@@ -620,7 +621,7 @@ export function PantryInventory({ onBack: _onBack, onOpenMenu, onAskAi }: Pantry
                                         {pantryLoading ? (
                                             <li className="p-3 text-center text-muted text-sm flex items-center justify-center">
                                                 <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-herb mr-2"></div>
-                                                Loading...
+                                                {t('common.loading')}
                                             </li>
                                         ) : filteredPantryIngredients.length > 0 ? (
                                             filteredPantryIngredients.map((ingredient: IngredientEntry, index: number) => {
@@ -646,7 +647,7 @@ export function PantryInventory({ onBack: _onBack, onOpenMenu, onAskAi }: Pantry
                                             })
                                         ) : (
                                             <li className="p-3 text-center text-muted text-sm">
-                                                No matching ingredients. Try typing more letters.
+                                                {t('common.noMatchingIngredients')}
                                             </li>
                                         )}
                                     </ul>
@@ -678,10 +679,10 @@ export function PantryInventory({ onBack: _onBack, onOpenMenu, onAskAi }: Pantry
 
                                 <div className="flex gap-2">
                                     <button onClick={() => handleCancelAddItem()} className="w-1/2 bg-sage/40 text-ink py-2 rounded-lg">
-                                        Cancel
+                                        {t('common.cancel')}
                                     </button>
                                     <button onClick={handleAddItem} className="w-1/2 bg-herb text-white py-2 rounded-lg">
-                                        Add Item
+                                        {t('common.addItemBtn')}
                                     </button>
                                 </div>
                             </div>
@@ -699,7 +700,7 @@ export function PantryInventory({ onBack: _onBack, onOpenMenu, onAskAi }: Pantry
                                     <p className="text-muted text-sm mt-1">{t('pantry.emptyPlanHint')}</p>
                                     <button
                                         type="button"
-                                        onClick={() => onAskAi(t('ai.emptyPrompts.planNoPantry'), { autoSend: true })}
+                                        onClick={() => onAskAi(t('ai.emptyPrompts.planNoPantry', { date: planPromptDate() }), { autoSend: true })}
                                         className="mt-4 block mx-auto rounded-full bg-herb px-4 py-2 text-sm font-semibold text-white hover:bg-herb-deep transition-colors"
                                     >
                                         {t('pantry.emptyPlanAi')}

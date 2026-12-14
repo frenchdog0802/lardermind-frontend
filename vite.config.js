@@ -1,4 +1,6 @@
+/* global process */
 import { copyFileSync } from "node:fs";
+import { execSync } from "node:child_process";
 import { join } from "node:path";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
@@ -20,7 +22,18 @@ function spaNotFoundPage() {
     };
 }
 
+/** Short git SHA (or VITE_BUILD_SHA) shown in the footer so QA can confirm the build. */
+function buildSha() {
+    if (process.env.VITE_BUILD_SHA) return process.env.VITE_BUILD_SHA;
+    try {
+        return execSync("git rev-parse --short HEAD", { stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
+    } catch {
+        return "unknown";
+    }
+}
+
 export default defineConfig({
+    define: { __BUILD_SHA__: JSON.stringify(buildSha()) },
     plugins: [react(), spaNotFoundPage()],
     server: {
         proxy: {

@@ -85,3 +85,19 @@ describe('mergeQuantities', () => {
     assert.equal(mergeQuantities(2, 'pcs', 1, 'bunch'), null);
   });
 });
+
+import { describe as d2, it as it2 } from 'node:test';
+import assert2 from 'node:assert/strict';
+d2('resolveSelectedUnit stored units', () => {
+  const all = unitSelectOptions(undefined, 'metric', false);
+  it2('maps aliases, plurals and case; keeps unknown units', () => {
+    assert2.equal(resolveSelectedUnit('clove', all), 'clove');
+    assert2.equal(resolveSelectedUnit('Cloves', all), 'clove');
+    assert2.equal(resolveSelectedUnit('Tbsp', all), 'tbsp');
+    assert2.equal(resolveSelectedUnit('tablespoon', all), 'tbsp');
+    assert2.equal(resolveSelectedUnit('pieces', all), 'pcs');
+    assert2.equal(resolveSelectedUnit('ml', all), 'ml');
+    assert2.equal(resolveSelectedUnit('pinch', all), 'pinch');
+    assert2.equal(resolveSelectedUnit('', all), 'g');
+  });
+});

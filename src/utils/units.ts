@@ -273,7 +273,14 @@ export function unitSelectOptions(
 
 /** The unit the select actually displays (empty value falls back to the first option). */
 export function resolveSelectedUnit(value: string | null | undefined, options: string[]): string {
-  return value || options[0] || '';
+  const raw = (value ?? '').trim();
+  if (!raw) return options[0] || '';
+  if (options.includes(raw)) return raw;
+  // Case / alias / plural variants (Tbsp, cloves, piece...) map to the matching option.
+  const normalized = normalizeUnit(raw);
+  if (normalized && options.includes(normalized)) return normalized;
+  // Unknown unit: keep it as stored (UnitSelect adds it as an option) rather than defaulting.
+  return raw;
 }
 
 export function parseFractionInput(raw: string): number | null {
@@ -354,4 +361,13 @@ export function mergeQuantities(
   } catch {
     return null;
   }
+}
+
+/** Unit a blank ingredient row shows (first option of the unit select) and must persist. */
+export const DEFAULT_RECIPE_UNIT = 'g';
+
+/** Make sure every row persists the unit its select displays (blank -> default "g"). */
+export function withDisplayedUnits<T extends { unit?: string | null; amount_note?: string | null }>(rows: T[]): T[] {
+  // Vague rows ("a pinch") intentionally keep unit ''.
+  return rows.map(r => (r.amount_note || (r.unit && r.unit.trim()) ? r : { ...r, unit: DEFAULT_RECIPE_UNIT }));
 }

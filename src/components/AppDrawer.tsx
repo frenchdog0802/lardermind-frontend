@@ -12,6 +12,7 @@ import {
   XIcon,
 } from 'lucide-react';
 import { chatSessionsStore } from '../utils/chatSessionsStore';
+import { localizeBackendText } from '../utils/backendText';
 
 export type AppDrawerView =
   | 'aiAssistant'
@@ -237,7 +238,7 @@ export function AppDrawer({
             >
               <span className="w-1.5 h-1.5 rounded-full bg-muted shrink-0" />
               <span className="text-sm truncate flex-1">
-                {session.title?.trim() || t('nav.aiChat')}
+                {localizeBackendText(t, session.title?.trim()) || t('nav.aiChat')}
               </span>
             </button>
           ))

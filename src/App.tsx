@@ -374,6 +374,9 @@ function AppContent() {
         <SignUp onSignUpSuccess={navigateToAiAssistant} onLogin={navigateToLogin} />
       )}
       </Suspense>
+      <p className="py-1 text-center text-[10px] text-muted/60 select-text" data-testid="build-sha">
+        build {__BUILD_SHA__}
+      </p>
       </div>
 
     </div>

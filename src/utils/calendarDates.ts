@@ -83,3 +83,9 @@ export function mealTypePresence(
   }
   return presence;
 }
+
+/** Short weekday labels, Sunday first, in the given BCP-47 locale (matches the Sunday-start grid). */
+export function weekdayLabels(locale: string): string[] {
+  const fmt = new Intl.DateTimeFormat(locale, { weekday: 'short' });
+  return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(2023, 0, 1 + i))); // 2023-01-01 is a Sunday
+}

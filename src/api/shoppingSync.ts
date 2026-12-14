@@ -37,6 +37,7 @@ export function shoppingCreateBody(data: Partial<ShoppingListItem>) {
             quantity: data.quantity,
             unit: data.unit,
             checked: data.checked ?? false,
+            ...(data.amount_note ? { amount_note: data.amount_note } : {}),
         },
     };
 }
@@ -145,8 +146,14 @@ type ShoppingListItemDto = {
     version?: number | string;
     synced_to_pantry?: boolean;
     ingredient_id?: string;
+    amount_note?: string | null;
     details?: Partial<ShoppingListItem> & Record<string, unknown>;
 };
+
+function noteField(raw: unknown): { amount_note?: string } {
+    const note = typeof raw === 'string' ? raw.trim() : '';
+    return note ? { amount_note: note } : {};
+}
 
 function fromDto(dto: ShoppingListItemDto): ShoppingListItem {
     const details = dto.details ?? {};
@@ -162,6 +169,7 @@ function fromDto(dto: ShoppingListItemDto): ShoppingListItem {
         checked: Boolean(dto.checked ?? details.checked ?? false),
         version: readShoppingVersion({ version: dto.version, details }),
         synced_to_pantry: Boolean(synced),
+        ...noteField(dto.amount_note ?? details.amount_note),
         ingredient_id:
             dto.ingredient_id != null
                 ? String(dto.ingredient_id)

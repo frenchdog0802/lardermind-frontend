@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { subscriptionApi } from '../api/subscription';
 import { shouldClearOutboundRedirectLoading } from '../utils/outboundRedirectLoading';
 
@@ -8,6 +9,7 @@ interface UpgradeButtonsProps {
 }
 
 export function UpgradeButtons({ stripeEnabled, className = '' }: UpgradeButtonsProps) {
+  const { t } = useTranslation();
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
   const [error, setError] = useState('');
 
@@ -32,7 +34,7 @@ export function UpgradeButtons({ stripeEnabled, className = '' }: UpgradeButtons
       }
       window.location.href = result.checkoutUrl;
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to start checkout');
+      setError(err instanceof Error ? err.message : t('subscriptionPanel.checkoutError'));
       setLoadingPlan(null);
     }
   };
@@ -40,7 +42,7 @@ export function UpgradeButtons({ stripeEnabled, className = '' }: UpgradeButtons
   if (!stripeEnabled) {
     return (
       <p className={`text-sm text-muted ${className}`}>
-        Web checkout is not configured yet. Use the mobile app to subscribe, or contact support.
+        {t('subscriptionPanel.noWeb')}
       </p>
     );
   }
@@ -54,7 +56,7 @@ export function UpgradeButtons({ stripeEnabled, className = '' }: UpgradeButtons
           disabled={loadingPlan !== null}
           className="btn-primary flex-1 disabled:opacity-60"
         >
-          {loadingPlan === 'monthly' ? 'Redirecting…' : 'Subscribe monthly — $4.99'}
+          {loadingPlan === 'monthly' ? t('subscriptionPanel.redirecting') : t('subscriptionPanel.monthly')}
         </button>
         <button
           type="button"
@@ -62,7 +64,7 @@ export function UpgradeButtons({ stripeEnabled, className = '' }: UpgradeButtons
           disabled={loadingPlan !== null}
           className="btn-secondary flex-1 disabled:opacity-60"
         >
-          {loadingPlan === 'yearly' ? 'Redirecting…' : 'Subscribe yearly — $39.99'}
+          {loadingPlan === 'yearly' ? t('subscriptionPanel.redirecting') : t('subscriptionPanel.yearly')}
         </button>
       </div>
       {error ? <p className="text-sm text-herb">{error}</p> : null}

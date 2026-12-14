@@ -1,13 +1,16 @@
 import React, { memo, useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { splitInstructionSteps } from '../utils/recipeSteps';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeftIcon, PlusIcon, TrashIcon, SearchIcon, EditIcon, XIcon, ImageIcon, FolderIcon, ChevronRightIcon, HomeIcon, MoreVerticalIcon, FolderPlusIcon, PencilIcon, AlertCircleIcon } from 'lucide-react';
+import { ArrowLeftIcon, PlusIcon, TrashIcon, SearchIcon, EditIcon, XIcon, ImageIcon, FolderIcon, ChevronRightIcon, HomeIcon, MoreVerticalIcon, FolderPlusIcon, PencilIcon, AlertCircleIcon, HashIcon, StickyNoteIcon } from 'lucide-react';
 import { usePantry } from '../contexts/pantryContext';
 import { IngredientEntry, Folder, Recipe } from '../api/types';
 import { ImageUploadApi } from '../api/ImageUploader';
+import { finalizeIngredients, resolveAmount, toNoteRow, toQuantityRow } from '../utils/vagueAmount';
+import { localizeFolderName } from '../utils/backendText';
+import { countInFolder, dedupeRecipes, mergeDuplicateFolders, recipeMatchesQuery } from '../utils/recipeList';
 import { Loading } from './Loading';
 import { UnitSelect, QuantityLabel, preferredUnitForIngredient } from './UnitSelect';
-import { fromBase, resolveIngredientUnits, type MeasurementSystem } from '../utils/units';
+import { DEFAULT_RECIPE_UNIT, withDisplayedUnits, fromBase, resolveIngredientUnits, resolveSelectedUnit, unitSelectOptions, type MeasurementSystem } from '../utils/units';
 import { AppHeader } from './AppHeader';
 import { hasEmptyIngredientName, searchIngredientNames } from '../utils/ingredientSearch';
 
@@ -30,6 +33,7 @@ interface RecipeRowProps {
 
 /** Memoised so typing in the search box only re-renders rows whose recipe changed. */
 const RecipeRow = memo(function RecipeRow({ recipe, hasImage, onOpen, onEdit, onDelete }: RecipeRowProps) {
+  const { t } = useTranslation();
   return (
     <li className="p-4">
       <div className="flex justify-between">
@@ -42,15 +46,14 @@ const RecipeRow = memo(function RecipeRow({ recipe, hasImage, onOpen, onEdit, on
             {recipe.meal_name}
           </h3>
           <p className="text-muted text-xs mt-1">
-            {recipe.ingredients.length} ingredient
-            {recipe.ingredients.length !== 1 ? 's' : ''}
+            {t('recipes.ingredientCount', { count: recipe.ingredients.length })}
           </p>
         </div>
         <div className="flex flex-col space-y-2">
-          <button onClick={() => onEdit(recipe)} className="p-1.5 rounded-full hover:bg-sage/50 text-herb" aria-label="Edit recipe">
+          <button onClick={() => onEdit(recipe)} className="p-1.5 rounded-full hover:bg-sage/50 text-herb" aria-label={t('recipes.editAria')}>
             <EditIcon size={18} />
           </button>
-          <button onClick={() => onDelete(recipe.id)} className="p-1.5 rounded-full hover:bg-sage/50 text-herb" aria-label="Delete recipe">
+          <button onClick={() => onDelete(recipe.id)} className="p-1.5 rounded-full hover:bg-sage/50 text-herb" aria-label={t('recipes.deleteAria')}>
             <TrashIcon size={18} />
           </button>
         </div>
@@ -83,7 +86,7 @@ function UploadImageControl({
             <span>{t('recipes.uploadingImage')}</span>
           </>
         ) : (
-          'Upload Image'
+          t('recipes.uploadImage')
         )}
         <input type="file" accept="image/*" className="hidden" disabled={uploading} onChange={onChange} />
       </label>
@@ -128,6 +131,7 @@ export function RecipeManager({
   const [folders, setFolders] = useState<Folder[]>(savedFolders);
   const [currentFolder, setCurrentFolder] = useState<Folder | null>(null);
   const [showAddFolder, setShowAddFolder] = useState(false);
+  const [folderAlias, setFolderAlias] = useState<Record<string, string>>({});
   const [newFolderName, setNewFolderName] = useState('');
   const [editingFolder, setEditingFolder] = useState<Folder | null>(null);
   const [showFolderActions, setShowFolderActions] = useState<string | null>(null);
@@ -147,7 +151,7 @@ export function RecipeManager({
     ingredients: [{
       name: '',
       quantity: 1,
-      unit: '',
+      unit: DEFAULT_RECIPE_UNIT,
     }],
     image: null as any,
     folder_id: '' as string,
@@ -164,7 +168,9 @@ export function RecipeManager({
   }, [storedRecipes]);
 
   useEffect(() => {
-    setFolders(savedFolders);
+    const merged = mergeDuplicateFolders(savedFolders);
+    setFolders(merged.folders);
+    setFolderAlias(merged.alias);
   }, [savedFolders]);
 
   useEffect(() => {
@@ -183,17 +189,20 @@ export function RecipeManager({
     folders.find(folder => folder.name.toLowerCase() === 'uncategorized')?.id ?? '';
 
   const recipeFolderId = (recipe: Recipe) =>
-    recipe.folder_id || uncategorizedFolderId;
+    folderAlias[recipe.folder_id] ?? (recipe.folder_id || uncategorizedFolderId);
 
   const hasRecipeImage = (recipe: Recipe | null | undefined) =>
     Boolean(recipe?.image?.url);
 
-  const getInstructionsText = (recipe: Recipe) =>
-    (recipe.instructions || []).join('\n');
+  // While editing, `instructions` holds the raw textarea string (cast); the backend normalises it.
+  const getInstructionsText = (recipe: Recipe) => {
+    const raw = recipe.instructions as unknown;
+    return typeof raw === 'string' ? raw : (recipe.instructions || []).join('\n');
+  };
 
   const setInstructionsFromText = (text: string, target: 'selected' | 'new') => {
-    // Keep blank lines while typing so Enter starts a new line; they are dropped on save.
-    const instructions = text.split(/\r?\n/);
+    // Raw text, unchanged: never split here or on save (the backend returns string[]).
+    const instructions = text as unknown as string[];
     if (target === 'selected' && selectedRecipe) {
       setSelectedRecipe({ ...selectedRecipe, instructions });
     } else {
@@ -202,16 +211,14 @@ export function RecipeManager({
   };
 
   const filteredRecipes = useMemo(() => {
-    const q = searchQuery.toLowerCase();
-    return recipes.filter(recipe => {
+    return dedupeRecipes(recipes).filter(recipe => {
       if (currentFolder && recipeFolderId(recipe) !== currentFolder.id) {
         return false;
       }
-      const matchesSearch = recipe.ingredients && recipe.ingredients.some(item => item.name && item.name.toLowerCase().includes(q)) || recipe.meal_name && recipe.meal_name.toLowerCase().includes(q);
-      return matchesSearch;
+      return recipeMatchesQuery(recipe, searchQuery);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- recipeFolderId is a pure helper
-  }, [recipes, currentFolder, searchQuery]);
+  }, [recipes, currentFolder, searchQuery, folderAlias, uncategorizedFolderId]);
 
   // Handle creating a new folder
   const handleCreateFolder = () => {
@@ -266,6 +273,15 @@ export function RecipeManager({
   const toEditRecipe = useCallback((recipe: Recipe): Recipe => ({
     ...recipe,
     ingredients: recipe.ingredients.map(item => {
+      if (resolveAmount(item).vague) return toNoteRow(item);
+      // Recipe rows store quantity in their own `unit`; show exactly that, never a
+      // unit guessed from ingredient hints (which made every row default to "g").
+      if (item.unit && item.unit.trim()) {
+        return {
+          ...item,
+          unit: resolveSelectedUnit(item.unit, unitSelectOptions(undefined, measurementSystem, false)),
+        };
+      }
       const preferred = preferredUnitForIngredient(item, measurementSystem);
       const resolved = resolveIngredientUnits(item);
       const qty = Number(item.quantity) || 0;
@@ -409,6 +425,36 @@ export function RecipeManager({
     }
   };
 
+  const handleToggleAmountMode = (index: number, toNote: boolean) => {
+    const list = isEditing && selectedRecipe ? selectedRecipe.ingredients : newRecipe.ingredients;
+    const updated = [...list];
+    updated[index] = toNote ? toNoteRow(updated[index]) : toQuantityRow(updated[index], DEFAULT_RECIPE_UNIT);
+    if (isEditing && selectedRecipe) setSelectedRecipe({ ...selectedRecipe, ingredients: updated });
+    else setNewRecipe({ ...newRecipe, ingredients: updated });
+  };
+
+  const renderAmountFields = (item: Recipe['ingredients'][number], index: number, compact: boolean) => item.amount_note !== undefined ? (
+    <>
+      <input type="text" value={item.amount_note} onChange={e => handleUpdateRecipeItem(index, 'amount_note', e.target.value)} placeholder={t('recipes.amountNotePlaceholder')} aria-label={t('recipes.amountNote')} className={`${compact ? 'w-24 text-sm' : 'w-24'} p-2 border border-line rounded-lg`} />
+      <button type="button" onClick={() => handleToggleAmountMode(index, false)} className="p-1 rounded-full hover:bg-sage/50 text-herb" title={t('recipes.useQuantity')} aria-label={t('recipes.useQuantity')}>
+        <HashIcon size={16} />
+      </button>
+    </>
+  ) : (
+    <>
+      <input type="number" min="0.1" step="any" value={item.quantity} onChange={e => handleUpdateRecipeItem(index, 'quantity', e.target.value)} className={`${compact ? 'w-14 text-sm' : 'w-14'} p-2 border border-line rounded-lg`} />
+      <UnitSelect
+        value={item.unit}
+        onChange={unit => handleUpdateRecipeItem(index, 'unit', unit)}
+        measurementSystem={measurementSystem}
+        className={`${compact ? 'w-16 text-sm' : 'w-[4.5rem]'} p-2 border border-line rounded-lg bg-surface`}
+      />
+      <button type="button" onClick={() => handleToggleAmountMode(index, true)} className="p-1 rounded-full hover:bg-sage/50 text-muted" title={t('recipes.useAmountNote')} aria-label={t('recipes.useAmountNote')}>
+        <StickyNoteIcon size={16} />
+      </button>
+    </>
+  );
+
   // Add a new item to the Recipe
   const handleAddRecipeItem = () => {
     if (isEditing && selectedRecipe) {
@@ -417,7 +463,7 @@ export function RecipeManager({
         ingredients: [...selectedRecipe.ingredients, {
           name: '',
           quantity: 1,
-          unit: ''
+          unit: DEFAULT_RECIPE_UNIT
         }]
       });
     } else {
@@ -426,7 +472,7 @@ export function RecipeManager({
         ingredients: [...newRecipe.ingredients, {
           name: '',
           quantity: 1,
-          unit: ''
+          unit: DEFAULT_RECIPE_UNIT
         }]
       });
     }
@@ -454,27 +500,28 @@ export function RecipeManager({
   const handleSaveRecipe = () => {
     if (isEditing && selectedRecipe) {
       if (selectedRecipe.ingredients.some(ingredient => !ingredient.name.trim())) {
-        setNewRecipeError('Ingredient names cannot be empty.');
+        setNewRecipeError(t('recipes.ingredientNamesEmpty'));
         return;
       }
-      const cleanedRecipe = { ...selectedRecipe, instructions: splitInstructionSteps(selectedRecipe.instructions) };
+      const cleanedRecipe = { ...selectedRecipe, ingredients: withDisplayedUnits(finalizeIngredients(selectedRecipe.ingredients, DEFAULT_RECIPE_UNIT)), instructions: selectedRecipe.instructions };
       updateRecipe(cleanedRecipe);
-      setRecipes(prev => prev.map(r => r.id === cleanedRecipe.id ? cleanedRecipe : r));
+      setRecipes(prev => prev.map(r => r.id === cleanedRecipe.id ? { ...cleanedRecipe, instructions: splitInstructionSteps(cleanedRecipe.instructions) } : r));
       setSelectedRecipe(null);
       setIsEditing(false);
     } else {
       if (newRecipe.ingredients.some(ingredient => !ingredient.name.trim())) {
-        setNewRecipeError('Ingredient names cannot be empty.');
+        setNewRecipeError(t('recipes.ingredientNamesEmpty'));
         return;
       }
       // Skip pantry availability validation per request
       const recipeToAdd = {
         ...newRecipe,
-        instructions: splitInstructionSteps(newRecipe.instructions),
+        ingredients: withDisplayedUnits(finalizeIngredients(newRecipe.ingredients, DEFAULT_RECIPE_UNIT)),
+        instructions: newRecipe.instructions,
         folder_id: newRecipe.folder_id || (currentFolder ? currentFolder.id : uncategorizedFolderId)
       };
+      // addRecipe appends optimistically in the shared store; the effect above mirrors it here.
       addRecipe(recipeToAdd);
-      setRecipes(prev => [...prev, recipeToAdd]);
       setNewRecipe({
         id: '',
         meal_name: '',
@@ -571,7 +618,7 @@ export function RecipeManager({
             {currentFolder && <>
               <ChevronRightIcon size={16} className="mx-2 text-muted" />
               <span className="text-ink font-medium">
-                {currentFolder.name}
+                {localizeFolderName(t, currentFolder.name, currentFolder.system_key)}
               </span>
             </>}
           </div>
@@ -579,14 +626,14 @@ export function RecipeManager({
           {!currentFolder ? <div>
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-xl font-bold text-ink">
-                Recipe Categories
+                {t('recipes.recipeCategories')}
               </h2>
               <button onClick={() => {
                 setNewFolderName('');
                 setShowAddFolder(true);
               }} className="flex items-center text-sm bg-sage/50 text-herb px-3 py-1.5 rounded-lg border border-line hover:bg-sage transition-colors">
                 <FolderPlusIcon size={16} className="mr-1" />
-                New Category
+                {t('recipes.newCategory')}
               </button>
             </div>
             <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-6">
@@ -595,12 +642,11 @@ export function RecipeManager({
                   <div className="flex items-center mb-2">
                     <FolderIcon size={20} className="text-amber-500 mr-2" />
                     <h3 className="font-medium text-ink">
-                      {folder.name}
+                      {localizeFolderName(t, folder.name, folder.system_key)}
                     </h3>
                   </div>
                   <p className="text-sm text-muted">
-                    {recipes.filter(r => recipeFolderId(r) === folder.id).length}{' '}
-                    recipes
+                    {t('recipes.recipeCount', { count: countInFolder(recipes, folder.id, recipeFolderId) })}
                   </p>
                 </div>
                 {/* Folder actions */}
@@ -619,7 +665,7 @@ export function RecipeManager({
                       setShowFolderActions(null);
                     }} className="w-full text-left px-4 py-2 text-sm text-ink hover:bg-linen flex items-center" disabled={folder.name.toLowerCase() === 'uncategorized'}>
                       <PencilIcon size={14} className="mr-2" />
-                      Rename
+                      {t('common.rename')}
                     </button>
                     <button onClick={e => {
                       e.stopPropagation();
@@ -627,7 +673,7 @@ export function RecipeManager({
                       setShowFolderActions(null);
                     }} className="w-full text-left px-4 py-2 text-sm text-ink hover:bg-linen flex items-center">
                       <PlusIcon size={14} className="mr-2" />
-                      Add Recipe
+                      {t('recipes.addRecipe')}
                     </button>
                     {folder.name.toLowerCase() !== 'uncategorized' && <button onClick={e => {
                       e.stopPropagation();
@@ -636,7 +682,7 @@ export function RecipeManager({
                       setShowFolderActions(null);
                     }} className="w-full text-left px-4 py-2 text-sm text-herb hover:bg-sage/50 flex items-center">
                       <TrashIcon size={14} className="mr-2" />
-                      Delete
+                      {t('common.delete')}
                     </button>}
                   </div>}
                 </div>
@@ -645,7 +691,7 @@ export function RecipeManager({
                   <button onClick={e => {
                     e.stopPropagation();
                     handleAddRecipeInFolder(folder);
-                  }} className="p-1 rounded-full bg-sage/50 hover:bg-sage text-herb" aria-label="Add recipe">
+                  }} className="p-1 rounded-full bg-sage/50 hover:bg-sage text-herb" aria-label={t('recipes.addRecipeAria')}>
                     <PlusIcon size={16} />
                   </button>
                 </div>
@@ -704,12 +750,12 @@ export function RecipeManager({
           <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden mb-6">
             <div className="p-4 border-b border-line bg-linen flex justify-between items-center">
               <h2 className="font-semibold text-ink">
-                {isEditing ? 'Edit Recipe' : 'Recipe Details'}
+                {isEditing ? t('recipes.editRecipe') : t('recipes.recipeDetails')}
               </h2>
               <button onClick={() => {
                 setSelectedRecipe(null);
                 setIsEditing(false);
-              }} className="p-1 rounded-full hover:bg-sage/60" aria-label="Close">
+              }} className="p-1 rounded-full hover:bg-sage/60" aria-label={t('common.close')}>
                 <XIcon size={18} className="text-muted" />
               </button>
             </div>
@@ -719,7 +765,7 @@ export function RecipeManager({
                 <div className="space-y-4">
                   <div>
                     <label htmlFor="meal-name-edit" className="block text-ink mb-2">
-                      Meal Name
+                      {t('recipes.mealName')}
                     </label>
                     <input
                       id="meal-name-edit"
@@ -741,7 +787,7 @@ export function RecipeManager({
                       className="w-full p-3 border border-line rounded-xl bg-surface focus:outline-none focus:ring-2 focus:ring-herb/30 focus:border-transparent"
                     >
                       {(folders ?? []).map(folder => (
-                        <option key={folder.id} value={folder.id}>{folder.name}</option>
+                        <option key={folder.id} value={folder.id}>{localizeFolderName(t, folder.name, folder.system_key)}</option>
                       ))}
                     </select>
                   </div>
@@ -754,12 +800,12 @@ export function RecipeManager({
                     {!hasRecipeImage(selectedRecipe) ? <div className="border-2 border-dashed border-line rounded-xl p-6 text-center">
                       <ImageIcon size={24} className="mx-auto text-muted mb-2" />
                       <p className="text-muted mb-2">
-                        Add a photo of your meal
+                        {t('recipes.mealPhotoAdd')}
                       </p>
                       <UploadImageControl uploading={uploadingImage} error={imageUploadError} onChange={handleImageUpload} />
                     </div> : <div className="relative rounded-xl overflow-hidden h-40">
-                      <img src={selectedRecipe.image!.url} alt="Meal" width={640} height={160} loading="lazy" decoding="async" className="w-full h-full object-cover" />
-                      <button onClick={() => handleImageRemove(selectedRecipe.image!.public_id)} className="absolute top-2 right-2 bg-surface/80 p-1 rounded-full hover:bg-surface text-herb" aria-label="Remove image">
+                      <img src={selectedRecipe.image!.url} alt={t('recipes.mealAlt')} width={640} height={160} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                      <button onClick={() => handleImageRemove(selectedRecipe.image!.public_id)} className="absolute top-2 right-2 bg-surface/80 p-1 rounded-full hover:bg-surface text-herb" aria-label={t('recipes.removeImage')}>
                         <XIcon size={20} />
                       </button>
                     </div>}
@@ -767,13 +813,13 @@ export function RecipeManager({
                   {/* Instructions / Steps */}
                   <div>
                     <label htmlFor="instructions-edit" className="block text-ink text-sm font-medium mb-1">
-                      Instructions / Steps
+                      {t('recipes.instructionsSteps')}
                     </label>
                     <textarea
                       id="instructions-edit"
                       value={getInstructionsText(selectedRecipe)}
                       onChange={e => setInstructionsFromText(e.target.value, 'selected')}
-                      placeholder="One step per line"
+                      placeholder={t('recipes.stepsPlaceholder')}
                       rows={6}
                       className="w-full p-3 border border-line rounded-xl focus:outline-none focus:ring-2 focus:ring-herb/30 focus:border-transparent resize-y"
                     />
@@ -782,15 +828,15 @@ export function RecipeManager({
                   <div>
                     <div className="flex justify-between items-center mb-2">
                       <label className="block text-ink text-sm font-medium">
-                        {selectedRecipe ? 'Ingredients' : 'Items'}
+                        {t('recipes.ingredients')}
                       </label>
                       <button onClick={handleAddRecipeItem} className="text-sm flex items-center text-herb hover:text-herb-deep">
                         <PlusIcon size={16} className="mr-1" />
-                        Add {selectedRecipe ? 'Ingredient' : 'Item'}
+                        {t('recipes.addIngredient')}
                       </button>
                     </div>
-                    {selectedRecipe.ingredients.map((item: any, index: number) => <div key={index} className="flex gap-1.5 items-center mb-2">
-                      <div className="flex-1 min-w-0 relative" ref={activeItemIndex === index ? ingredientDropdownRef : null}>
+                    {selectedRecipe.ingredients.map((item: any, index: number) => <div key={index} className="mb-2"><div className="flex gap-1.5 items-center">
+                      <div className={`flex-1 min-w-0 relative`} ref={activeItemIndex === index ? ingredientDropdownRef : null}>
                         <div className="relative">
                           <input type="text" value={item.name} onChange={e => {
                             handleUpdateRecipeItem(index, 'name', e.target.value);
@@ -801,12 +847,19 @@ export function RecipeManager({
                             setActiveItemIndex(index);
                             setShowIngredientDropdown(true);
                             setItemSearchQuery(item.name);
-                          }} placeholder={selectedRecipe ? 'Search ingredient...' : 'Search item...'} className="w-full p-2 pr-8 text-sm border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-herb/30" />
+                          }} onBlur={() => setShowIngredientDropdown(false)} onKeyDown={e => { if (e.key === 'Escape') setShowIngredientDropdown(false); }} placeholder={t('recipes.searchIngredient')} className="w-full p-2 pr-8 text-sm border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-herb/30" />
                           <SearchIcon size={14} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
                         </div>
 
-                        {/* Dropdown Menu */}
-                        {showIngredientDropdown && activeItemIndex === index && <div className="absolute z-30 w-full mt-1 bg-surface border border-line rounded-lg shadow-lg max-h-48 overflow-y-auto">
+                      </div>
+
+                      {renderAmountFields(item, index, false)}
+                      <button onClick={() => handleRemoveRecipeItem(index)} className="p-1 rounded-full hover:bg-sage/50 text-herb">
+                        <TrashIcon size={16} />
+                      </button>
+                    </div>
+                    {/* Suggestions: in normal flow (not absolute) so they push the next rows down instead of covering them */}
+                    {showIngredientDropdown && activeItemIndex === index && <div role="listbox" data-testid="ingredient-suggestions" className="mt-1 bg-surface border border-line rounded-lg shadow-sm max-h-48 overflow-y-auto empty:hidden">
                           {getFilteredPantryItems(itemSearchQuery).length > 0 ? getFilteredPantryItems(itemSearchQuery).map(pantryItem => <button key={pantryItem.id || pantryItem.name} type="button" onMouseDown={e => {
                             e.preventDefault();
                             handleSelectIngredient(pantryItem, index);
@@ -817,20 +870,8 @@ export function RecipeManager({
                             <div className="text-xs text-muted">
                               {pantryItem.default_display_unit || pantryItem.default_unit}
                             </div>
-                          </button>) : <div></div>}
+                          </button>) : null}
                         </div>}
-                      </div>
-
-                      <input type="number" min="0.1" step="any" value={item.quantity} onChange={e => handleUpdateRecipeItem(index, 'quantity', e.target.value)} className="w-16 p-2 border border-line rounded-lg" />
-                      <UnitSelect
-                        value={item.unit}
-                        onChange={unit => handleUpdateRecipeItem(index, 'unit', unit)}
-                        measurementSystem={measurementSystem}
-                        className="w-20 p-2 border border-line rounded-lg bg-surface"
-                      />
-                      <button onClick={() => handleRemoveRecipeItem(index)} className="p-1 rounded-full hover:bg-sage/50 text-herb">
-                        <TrashIcon size={16} />
-                      </button>
                     </div>)}
                   </div>
                   {newRecipeError && <p className="text-herb text-sm" role="alert">{newRecipeError}</p>}
@@ -840,10 +881,10 @@ export function RecipeManager({
                       setIsEditing(false);
                       setNewRecipeError('');
                     }} className="w-1/2 bg-sage/40 text-ink py-2 rounded-lg">
-                      Cancel
+                      {t('common.cancel')}
                     </button>
                     <button onClick={handleSaveRecipe} className="w-1/2 bg-herb text-white py-2 rounded-lg">
-                      Save Changes
+                      {t('common.save')}
                     </button>
                   </div>
                 </div> :
@@ -855,22 +896,23 @@ export function RecipeManager({
                         {selectedRecipe.meal_name}
                       </h3>
                       <p className="text-sm text-muted mt-1">
-                        {t('recipes.folder')}: {(folders ?? []).find(f => f.id === recipeFolderId(selectedRecipe))?.name ?? '—'}
+                        {t('recipes.folder')}: {(() => { const f = (folders ?? []).find(f => f.id === recipeFolderId(selectedRecipe)); return f ? localizeFolderName(t, f.name, f.system_key) : '—'; })()}
                       </p>
                     </div>
                   </div>
                   {hasRecipeImage(selectedRecipe) && <div className="rounded-xl overflow-hidden h-40 my-4">
-                    <img src={selectedRecipe.image!.url} alt="Meal" width={640} height={160} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                    <img src={selectedRecipe.image!.url} alt={t('recipes.mealAlt')} width={640} height={160} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                   </div>}
                   <div className="border-t border-b border-line py-4">
                     <h4 className="font-medium text-ink mb-2">
-                      Ingredients
+                      {t('recipes.ingredients')}
                     </h4>
                     <ul className="space-y-2">
                       {selectedRecipe.ingredients.map((item, index) => <li key={index} className="flex justify-between">
                         <div>
-                          <span className="text-ink capitalize">{item.name}</span>
-                          {Number(item.quantity) > 0 && (
+                          <span className="text-ink capitalize">{resolveAmount(item).name}</span>
+                          {resolveAmount(item).note ? <span className="text-muted text-sm ml-2">{resolveAmount(item).note}</span> : null}
+                          {!resolveAmount(item).vague && Number(item.quantity) > 0 && (
                           <QuantityLabel
                             className="text-muted text-sm ml-2"
                             quantity={Number(item.quantity)}
@@ -888,7 +930,7 @@ export function RecipeManager({
                   {splitInstructionSteps(selectedRecipe.instructions).length > 0 && (
                     <div className="border-b border-line pb-4">
                       <h4 className="font-medium text-ink mb-2">
-                        Instructions
+                        {t('recipes.instructions')}
                       </h4>
                       <ol className="space-y-3">
                         {splitInstructionSteps(selectedRecipe.instructions).map((step, index) => (
@@ -909,7 +951,7 @@ export function RecipeManager({
                       setIsEditing(true);
                     }} className="w-full bg-sage/50 text-herb border border-blue-100 py-2 rounded-lg flex items-center justify-center">
                       <EditIcon size={16} className="mr-1" />
-                      Edit Recipe
+                      {t('recipes.editRecipe')}
                     </button>
                   </div>
                 </div>}
@@ -919,7 +961,7 @@ export function RecipeManager({
           <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden mb-6">
             <div className="p-4 border-b border-line bg-linen flex justify-between items-center">
               <h2 className="font-semibold text-ink">{t('recipes.addRecipe')}</h2>
-              <button onClick={() => setShowAddRecipe(false)} className="p-1 rounded-full hover:bg-sage/60" aria-label="Close">
+              <button onClick={() => setShowAddRecipe(false)} className="p-1 rounded-full hover:bg-sage/60" aria-label={t('common.close')}>
                 <XIcon size={18} className="text-muted" />
               </button>
             </div>
@@ -927,7 +969,7 @@ export function RecipeManager({
               <div className="space-y-4">
                 <div>
                   <label htmlFor="meal-name" className="block text-ink mb-2">
-                    Meal Name
+                    {t('recipes.mealName')}
                   </label>
                   <input type="text" id="meal-name" value={newRecipe.meal_name} onChange={e => setNewRecipe({ ...newRecipe, meal_name: e.target.value })} placeholder={t('recipes.mealNamePlaceholder')} className="w-full p-3 border border-line rounded-xl focus:outline-none focus:ring-2 focus:ring-herb/30 focus:border-transparent" />
                 </div>
@@ -942,26 +984,26 @@ export function RecipeManager({
                     className="w-full p-3 border border-line rounded-xl bg-surface focus:outline-none focus:ring-2 focus:ring-herb/30 focus:border-transparent"
                   >
                     {(folders ?? []).map(folder => (
-                      <option key={folder.id} value={folder.id}>{folder.name}</option>
+                      <option key={folder.id} value={folder.id}>{localizeFolderName(t, folder.name, folder.system_key)}</option>
                     ))}
                   </select>
                 </div>
                 {/* Image Upload Section */}
                 <div>
                   <label className="block text-ink mb-2">
-                    Recipe Image (optional)
+                    {t('recipes.recipeImageOptional')}
                   </label>
                   {!hasRecipeImage(newRecipe) ? (
                     <div className="border-2 border-dashed border-line rounded-xl p-6 text-center">
                       <ImageIcon size={32} className="mx-auto text-muted mb-2" />
-                      <p className="text-muted mb-2">Add a photo of your Recipe</p>
+                      <p className="text-muted mb-2">{t('recipes.addPhoto')}</p>
                       <UploadImageControl uploading={uploadingImage} error={imageUploadError} onChange={handleImageUpload} />
                     </div>
                   ) : (
                     <div className="relative rounded-xl overflow-hidden aspect-[4/3]">
                       <img
                         src={newRecipe.image!.url}
-                        alt="Recipe photo"
+                        alt={t('recipes.recipePhotoAlt')}
                         width={640}
                         height={480}
                         className="w-full h-full object-cover"
@@ -972,7 +1014,7 @@ export function RecipeManager({
                       <button
                         onClick={() => handleImageRemove(newRecipe.image!.public_id)}
                         className="absolute top-2 right-2 bg-surface/80 p-1 rounded-full hover:bg-surface text-herb"
-                        aria-label="Remove image"
+                        aria-label={t('recipes.removeImage')}
                       >
                         <XIcon size={20} />
                       </button>
@@ -982,13 +1024,13 @@ export function RecipeManager({
                 {/* Instructions / Steps */}
                 <div>
                   <label htmlFor="instructions-new" className="block text-ink mb-2">
-                    Instructions / Steps
+                    {t('recipes.instructionsSteps')}
                   </label>
                   <textarea
                     id="instructions-new"
                     value={getInstructionsText(newRecipe)}
                     onChange={e => setInstructionsFromText(e.target.value, 'new')}
-                    placeholder="One step per line"
+                    placeholder={t('recipes.stepsPlaceholder')}
                     rows={5}
                     className="w-full p-3 border border-line rounded-xl focus:outline-none focus:ring-2 focus:ring-herb/30 focus:border-transparent resize-y"
                   />
@@ -997,16 +1039,16 @@ export function RecipeManager({
                 <div>
                   <div className="flex justify-between items-center mb-2">
                     <label className="block text-ink text-sm font-medium">
-                      Items
+                      {t('recipes.items')}
                     </label>
                     <button onClick={handleAddRecipeItem} className="text-sm flex items-center text-herb hover:text-herb-deep">
                       <PlusIcon size={16} className="mr-1" />
-                      Add Item
+                      {t('recipes.addItem')}
                     </button>
                   </div>
-                  {newRecipe.ingredients.map((item, index) => <div key={index} className="flex gap-2 items-center mb-2">
+                  {newRecipe.ingredients.map((item, index) => <div key={index} className="mb-2"><div className="flex gap-2 items-center">
                     {/* Searchable Ingredient Input */}
-                    <div className="flex-1 min-w-0 relative" ref={activeItemIndex === index ? ingredientDropdownRef : null}>
+                    <div className={`flex-1 min-w-0 relative`} ref={activeItemIndex === index ? ingredientDropdownRef : null}>
                       <div className="relative">
                         <input type="text" value={item.name} onChange={e => {
                           handleUpdateRecipeItem(index, 'name', e.target.value);
@@ -1017,12 +1059,20 @@ export function RecipeManager({
                           setActiveItemIndex(index);
                           setShowIngredientDropdown(true);
                           setItemSearchQuery(item.name);
-                        }} placeholder="Search item..." className="w-full p-2 pr-8 text-sm border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-herb/30" />
+                        }} onBlur={() => setShowIngredientDropdown(false)} onKeyDown={e => { if (e.key === 'Escape') setShowIngredientDropdown(false); }} placeholder={t('recipes.searchItem')} className="w-full p-2 pr-8 text-sm border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-herb/30" />
                         <SearchIcon size={14} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
                       </div>
 
-                      {/* Dropdown Menu */}
-                      {showIngredientDropdown && activeItemIndex === index && <div className="absolute z-30 w-full mt-1 bg-surface border border-line rounded-lg shadow-lg max-h-48 overflow-y-auto">
+                    </div>
+
+                    {renderAmountFields(item, index, true)}
+                    <button onClick={() => handleRemoveRecipeItem(index)} className="p-1 rounded-full hover:bg-sage/50 text-herb" aria-label={`Remove ${item.name || 'item'}`}>
+                      <TrashIcon size={16} />
+                      <span className="sr-only">Remove {item.name || 'item'}</span>
+                    </button>
+                  </div>
+                    {/* Suggestions: in normal flow (not absolute) so they push the next rows down instead of covering them */}
+                    {showIngredientDropdown && activeItemIndex === index && <div role="listbox" data-testid="ingredient-suggestions" className="mt-1 bg-surface border border-line rounded-lg shadow-sm max-h-48 overflow-y-auto empty:hidden">
                         {getFilteredPantryItems(itemSearchQuery).length > 0 ? getFilteredPantryItems(itemSearchQuery).map(pantryItem => <button key={pantryItem.id || pantryItem.name} type="button" onMouseDown={e => {
                           e.preventDefault();
                           handleSelectIngredient(pantryItem, index);
@@ -1033,26 +1083,13 @@ export function RecipeManager({
                           <div className="text-xs text-muted">
                             {pantryItem.default_display_unit || pantryItem.default_unit}
                           </div>
-                        </button>) : <div></div>}
+                        </button>) : null}
                       </div>}
-                    </div>
-
-                    <input type="number" min="0.1" step="any" value={item.quantity} onChange={e => handleUpdateRecipeItem(index, 'quantity', e.target.value)} className="w-14 p-2 text-sm border border-line rounded-lg" />
-                    <UnitSelect
-                      value={item.unit}
-                      onChange={unit => handleUpdateRecipeItem(index, 'unit', unit)}
-                      measurementSystem={measurementSystem}
-                      className="w-16 p-2 text-sm border border-line rounded-lg bg-surface"
-                    />
-                    <button onClick={() => handleRemoveRecipeItem(index)} className="p-1 rounded-full hover:bg-sage/50 text-herb" aria-label={`Remove ${item.name || 'item'}`}>
-                      <TrashIcon size={16} />
-                      <span className="sr-only">Remove {item.name || 'item'}</span>
-                    </button>
                   </div>)}
                 </div>
                 {newRecipeError && <p className="text-herb text-sm mb-2" role="alert">{newRecipeError}</p>}
                 <button onClick={handleSaveRecipe} disabled={!newRecipe.meal_name.trim() || newRecipe.ingredients.length === 0} className={`w-full py-3 px-4 rounded-xl font-medium ${newRecipe.meal_name.trim() && newRecipe.ingredients.length > 0 ? 'bg-herb hover:bg-herb-deep text-white' : 'bg-sage/40 text-muted cursor-not-allowed'} transition-colors`}>
-                  Save recipe
+                  {t('recipes.saveRecipe')}
                 </button>
               </div>
             </div>
@@ -1062,7 +1099,7 @@ export function RecipeManager({
       {showAddFolder && <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
         <div className="bg-surface rounded-xl shadow-lg max-w-sm w-full">
           <div className="p-4 border-b border-line flex justify-between items-center">
-            <h3 className="font-medium text-ink">Create New Category</h3>
+            <h3 className="font-medium text-ink">{t('recipes.createCategory')}</h3>
             <button onClick={() => setShowAddFolder(false)} className="p-1 rounded-full hover:bg-sage/50">
               <XIcon size={20} className="text-muted" />
             </button>
@@ -1070,16 +1107,16 @@ export function RecipeManager({
           <div className="p-6">
             <div className="mb-4">
               <label htmlFor="folder-name" className="block text-ink mb-2">
-                Category Name
+                {t('recipes.categoryName')}
               </label>
-              <input type="text" id="folder-name" value={newFolderName} onChange={e => setNewFolderName(e.target.value)} placeholder="Enter category name" className="w-full p-3 border border-line rounded-xl focus:outline-none focus:ring-2 focus:ring-herb/30 focus:border-transparent" />
+              <input type="text" id="folder-name" value={newFolderName} onChange={e => setNewFolderName(e.target.value)} placeholder={t('recipes.categoryPlaceholder')} className="w-full p-3 border border-line rounded-xl focus:outline-none focus:ring-2 focus:ring-herb/30 focus:border-transparent" />
             </div>
             <div className="flex gap-2 pt-2">
               <button onClick={() => setShowAddFolder(false)} className="w-1/2 bg-sage/40 text-ink py-2 rounded-lg">
-                Cancel
+                {t('common.cancel')}
               </button>
               <button onClick={handleCreateFolder} disabled={!newFolderName.trim()} className={`w-1/2 ${newFolderName.trim() ? 'bg-herb text-white' : 'bg-sage/60 text-muted cursor-not-allowed'} py-2 rounded-lg`}>
-                Create
+                {t('common.create')}
               </button>
             </div>
           </div>
@@ -1089,7 +1126,7 @@ export function RecipeManager({
       {editingFolder && <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
         <div className="bg-surface rounded-xl shadow-lg max-w-sm w-full">
           <div className="p-4 border-b border-line flex justify-between items-center">
-            <h3 className="font-medium text-ink">Rename Category</h3>
+            <h3 className="font-medium text-ink">{t('recipes.renameCategory')}</h3>
             <button onClick={() => setEditingFolder(null)} className="p-1 rounded-full hover:bg-sage/50">
               <XIcon size={20} className="text-muted" />
             </button>
@@ -1097,16 +1134,16 @@ export function RecipeManager({
           <div className="p-6">
             <div className="mb-4">
               <label htmlFor="folder-name-edit" className="block text-ink mb-2">
-                Category Name
+                {t('recipes.categoryName')}
               </label>
-              <input type="text" id="folder-name-edit" value={newFolderName} onChange={e => setNewFolderName(e.target.value)} placeholder="Enter category name" className="w-full p-3 border border-line rounded-xl focus:outline-none focus:ring-2 focus:ring-herb/30 focus:border-transparent" />
+              <input type="text" id="folder-name-edit" value={newFolderName} onChange={e => setNewFolderName(e.target.value)} placeholder={t('recipes.categoryPlaceholder')} className="w-full p-3 border border-line rounded-xl focus:outline-none focus:ring-2 focus:ring-herb/30 focus:border-transparent" />
             </div>
             <div className="flex gap-2 pt-2">
               <button onClick={() => setEditingFolder(null)} className="w-1/2 bg-sage/40 text-ink py-2 rounded-lg">
-                Cancel
+                {t('common.cancel')}
               </button>
               <button onClick={handleUpdateFolder} disabled={!newFolderName.trim()} className={`w-1/2 ${newFolderName.trim() ? 'bg-herb text-white' : 'bg-sage/60 text-muted cursor-not-allowed'} py-2 rounded-lg`}>
-                Update
+                {t('recipes.update')}
               </button>
             </div>
           </div>
@@ -1118,20 +1155,20 @@ export function RecipeManager({
           <div className="p-6">
             <div className="flex items-center text-herb mb-4">
               <AlertCircleIcon size={24} className="mr-2" />
-              <h3 className="text-lg font-medium">Delete Category</h3>
+              <h3 className="text-lg font-medium">{t('recipes.deleteCategory')}</h3>
             </div>
             <p className="text-muted mb-2">
-              Are you sure you want to delete "{folderToDelete?.name}"?
+              {t('recipes.deleteCategoryConfirm', { name: folderToDelete ? localizeFolderName(t, folderToDelete.name, folderToDelete.system_key) : '' })}
             </p>
             <p className="text-muted text-sm mb-6">
-              All recipes in this category will be moved to "Uncategorized".
+              {t('recipes.deleteCategoryNote')}
             </p>
             <div className="flex justify-end gap-3">
               <button onClick={() => setShowDeleteFolderConfirmation(false)} className="px-4 py-2 bg-sage/40 hover:bg-sage/60 text-ink rounded-lg transition-colors">
-                Cancel
+                {t('common.cancel')}
               </button>
               <button onClick={handleDeleteFolder} className="px-4 py-2 bg-herb hover:bg-herb-deep text-white rounded-lg transition-colors">
-                Delete
+                {t('common.delete')}
               </button>
             </div>
           </div>

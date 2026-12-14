@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FALLBACK_AI_PER_WEEK, resolveAiLimit, type AiLimit } from '../utils/planLimits';
 import { subscriptionApi, type PlansResponse } from '../api/subscription';
 
 interface PricingSectionProps {
@@ -11,13 +12,13 @@ const FALLBACK_PLANS: PlansResponse = {
   trialDays: 7,
   stripeCheckoutEnabled: false,
   free: {
-    aiMessagesPerDay: 20,
+    aiMessagesPerWeek: FALLBACK_AI_PER_WEEK.free,
     recipeImportsPerMonth: 3,
     maxRecipes: 50,
     imageUploadsPerMonth: 10,
   },
   pro: {
-    aiMessagesPerDay: 150,
+    aiMessagesPerWeek: FALLBACK_AI_PER_WEEK.pro,
     recipeImportsPerMonth: 50,
     maxRecipes: -1,
     imageUploadsPerMonth: -1,
@@ -76,6 +77,9 @@ export function PricingSection({ onGetStarted }: PricingSectionProps) {
 
   const free = plans.free;
   const pro = plans.pro;
+  const freeAi = resolveAiLimit(free, FALLBACK_AI_PER_WEEK.free);
+  const proAi = resolveAiLimit(pro, FALLBACK_AI_PER_WEEK.pro);
+  const aiValue = (l: AiLimit) => t(l.period === 'week' ? 'pricing.perWeek' : 'pricing.perDay', { count: l.count });
 
   return (
     <section id="pricing" className="border-t border-line px-[5%] py-20">
@@ -85,7 +89,7 @@ export function PricingSection({ onGetStarted }: PricingSectionProps) {
             {t('pricing.title')}
           </h2>
           <p className="mt-3 text-lg text-muted">
-            {t('pricing.subtitle', { free: free.aiMessagesPerDay, pro: pro.aiMessagesPerDay })}
+            {t('pricing.subtitle', { free: freeAi.count, pro: proAi.count })}
           </p>
           {plans.trialDays ? (
             <p className="mt-2 text-sm text-herb">
@@ -101,7 +105,7 @@ export function PricingSection({ onGetStarted }: PricingSectionProps) {
             <p className="mt-1 text-sm text-muted">{t('pricing.forever')}</p>
             <ul className="mt-8">
               <LimitRow label={t('pricing.pantryShoppingCalendar')} value={t('pricing.fullAccess')} />
-              <LimitRow label={t('pricing.aiChat')} value={t('pricing.perDay', { count: free.aiMessagesPerDay })} />
+              <LimitRow label={t('pricing.aiChat')} value={aiValue(freeAi)} />
               <LimitRow label={t('pricing.recipes')} value={t('pricing.upTo', { count: free.maxRecipes })} />
               <LimitRow label={t('pricing.imageUploads')} value={t('pricing.perMonthLimit', { count: free.imageUploadsPerMonth })} />
             </ul>
@@ -118,7 +122,7 @@ export function PricingSection({ onGetStarted }: PricingSectionProps) {
                 {plan.billingPeriod === 'yearly' ? t('pricing.perYear') : t('pricing.perMonth')}
               </p>
               <ul className="mt-8">
-                <LimitRow label={t('pricing.aiChat')} value={t('pricing.perDay', { count: pro.aiMessagesPerDay })} />
+                <LimitRow label={t('pricing.aiChat')} value={aiValue(proAi)} />
                 <LimitRow label={t('pricing.recipes')} value={pro.maxRecipes < 0 ? t('pricing.unlimited') : String(pro.maxRecipes)} />
                 <LimitRow label={t('pricing.imageUploads')} value={pro.imageUploadsPerMonth < 0 ? t('pricing.unlimited') : t('pricing.perMonthLimit', { count: pro.imageUploadsPerMonth })} />
                 <LimitRow label={t('pricing.prioritySupport')} value={t('pricing.included')} />

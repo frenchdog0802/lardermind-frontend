@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { subscriptionApi, type SubscriptionStatus } from '../api/subscription';
 import { shouldClearOutboundRedirectLoading } from '../utils/outboundRedirectLoading';
 import { UpgradeButtons } from './UpgradeButtons';
@@ -23,6 +24,8 @@ export function SubscriptionPanel({
   checkoutCancelled = false,
   portalReturn = false,
 }: SubscriptionPanelProps) {
+  const { t } = useTranslation();
+  const tp = (k: string, o?: Record<string, unknown>) => t(`subscriptionPanel.${k}`, o);
   const [status, setStatus] = useState<SubscriptionStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -41,7 +44,7 @@ export function SubscriptionPanel({
       setStatus(statusData);
       setStripeEnabled(plansData.stripeCheckoutEnabled);
     } catch {
-      setError('Could not load subscription status.');
+      setError(tp('loadError'));
     } finally {
       setLoading(false);
     }
@@ -107,13 +110,13 @@ export function SubscriptionPanel({
       const { portalUrl } = await subscriptionApi.createPortal();
       window.location.href = portalUrl;
     } catch (err) {
-      setPortalError(err instanceof Error ? err.message : 'Unable to open billing portal');
+      setPortalError(err instanceof Error ? err.message : tp('portalError'));
       setPortalLoading(false);
     }
   };
 
   if (loading) {
-    return <p className="text-sm text-muted">Loading subscription…</p>;
+    return <p className="text-sm text-muted">{tp('loading')}</p>;
   }
 
   if (error) {
@@ -133,45 +136,47 @@ export function SubscriptionPanel({
       {checkoutSuccess && (
         <div className="border border-herb bg-sage/30 p-4 text-sm text-ink">
           {status.isPro
-            ? 'Payment received. Your Pro subscription is active.'
-            : 'Payment received. Your Pro subscription should activate shortly.'}
+            ? tp('paid')
+            : tp('paidSoon')}
         </div>
       )}
 
       {checkoutCancelled && (
         <div className="border border-line bg-linen p-4 text-sm text-muted">
-          Checkout was cancelled. You can upgrade anytime from here.
+          {tp('cancelled')}
         </div>
       )}
 
       {portalReturn && (
         <div className="border border-line bg-linen p-4 text-sm text-muted">
-          Back from billing portal. Your plan status is shown below.
+          {tp('portalBack')}
         </div>
       )}
 
       <div>
-        <h2 className="font-display text-xl font-semibold text-ink mb-2">Your plan</h2>
+        <h2 className="font-display text-xl font-semibold text-ink mb-2">{tp('yourPlan')}</h2>
         <p className="text-sm text-muted">
           {status.isPro
             ? status.isTrial
-              ? `Pro trial active until ${formatDate(status.trialEndsAt)}.`
-              : `${status.planName ?? 'Pro'} active${status.expiresAt ? ` until ${formatDate(status.expiresAt)}` : ''}.`
-            : 'You are on the Free plan. Upgrade anytime for a 7-day Pro trial.'}
+              ? tp('trialActive', { date: formatDate(status.trialEndsAt) })
+              : status.expiresAt
+                ? tp('planActiveUntil', { plan: status.planName ?? 'Pro', date: formatDate(status.expiresAt) })
+                : tp('planActive', { plan: status.planName ?? 'Pro' })
+            : tp('freePlan')}
         </p>
       </div>
 
       <div className="border border-line p-4">
-        <h3 className="text-sm font-semibold text-ink mb-3">Usage this period</h3>
+        <h3 className="text-sm font-semibold text-ink mb-3">{tp('usageTitle')}</h3>
         <ul className="space-y-2 text-sm">
           <UsageRow
-            label="AI messages today"
+            label={tp('aiWeek')}
             used={usage.aiMessagesUsed}
             limit={usage.aiMessagesLimit}
           />
-          <UsageRow label="Recipes saved" used={usage.recipeCount} limit={usage.recipeLimit} />
+          <UsageRow label={tp('recipesSaved')} used={usage.recipeCount} limit={usage.recipeLimit} />
           <UsageRow
-            label="Image uploads this month"
+            label={tp('uploadsMonth')}
             used={usage.imageUploadsUsed}
             limit={usage.imageUploadsLimit}
           />
@@ -180,9 +185,9 @@ export function SubscriptionPanel({
 
       {showManage && (
         <div className="border border-line p-4">
-          <h3 className="font-display text-lg font-semibold text-ink">Billing</h3>
+          <h3 className="font-display text-lg font-semibold text-ink">{tp('billing')}</h3>
           <p className="mt-2 text-sm text-muted">
-            Update payment method, switch plans, or cancel in the Stripe customer portal.
+            {tp('billingHint')}
           </p>
           <button
             type="button"
@@ -190,7 +195,7 @@ export function SubscriptionPanel({
             disabled={portalLoading}
             className="btn-secondary mt-4 disabled:opacity-60"
           >
-            {portalLoading ? 'Opening…' : 'Manage billing'}
+            {portalLoading ? tp('opening') : tp('manage')}
           </button>
           {portalError ? <p className="mt-2 text-sm text-herb">{portalError}</p> : null}
         </div>
@@ -198,11 +203,11 @@ export function SubscriptionPanel({
 
       {showUpgrade && (
         <div className="border border-herb bg-sage/20 p-4">
-          <h3 className="font-display text-lg font-semibold text-ink">Start your 7-day Pro trial</h3>
+          <h3 className="font-display text-lg font-semibold text-ink">{tp('startTrial')}</h3>
           <p className="mt-2 text-sm text-muted">
-            Try Pro free for 7 days — then 150 AI messages per day and unlimited recipes and uploads.
+            {tp('trialHint')}
           </p>
-          <p className="mt-3 text-sm text-muted">$4.99/month or $39.99/year after the trial.</p>
+          <p className="mt-3 text-sm text-muted">{tp('priceAfter')}</p>
           <UpgradeButtons stripeEnabled={stripeEnabled} className="mt-4" />
         </div>
       )}
@@ -211,12 +216,13 @@ export function SubscriptionPanel({
 }
 
 function UsageRow({ label, used, limit }: { label: string; used: number; limit: number }) {
+  const { t } = useTranslation();
   const unlimited = limit < 0;
   return (
     <li className="flex items-center justify-between gap-4">
       <span className="text-muted">{label}</span>
       <span className="font-medium text-ink">
-        {used} / {unlimited ? 'Unlimited' : limit}
+        {used} / {unlimited ? t('subscriptionPanel.unlimited') : limit}
       </span>
     </li>
   );

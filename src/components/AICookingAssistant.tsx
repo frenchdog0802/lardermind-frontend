@@ -1,4 +1,5 @@
-﻿import {
+﻿import { formatIngredientText, resolveAmount } from '../utils/vagueAmount';
+import {
   useEffect,
   useState,
   useRef,
@@ -14,6 +15,7 @@ import { splitInstructionSteps } from '../utils/recipeSteps';
 import { ShoppingCartIcon, ChevronRightIcon, XIcon, PlusCircleIcon } from 'lucide-react';
 import { usePantry } from '../contexts/pantryContext';
 import { chatSessionsStore } from '../utils/chatSessionsStore';
+import { localizeBackendText, toolStatusText } from '../utils/backendText';
 import { mergeStreamedFinal } from '../api/streamMerge';
 import { chatApi, ChatResponse, HistoryMessage, PendingToolSummary } from '../api/chat';
 import { classifyChatResume, readInterruptId } from '../api/resumeOutcome';
@@ -47,7 +49,10 @@ import {
   resolveChatHeaderIsNewChat,
 } from '../utils/chatBootstrapGate';
 import { isQuotaExceededMessage } from '../utils/quotaExceeded';
+import { describeAction, multiActionCount, type MultiActionEntry } from '../utils/multiAction';
+import { planPromptDate } from '../utils/planPrompt';
 import { parseTypedApprovalReply } from '../utils/approvalReply';
+import { withTimeout, withUnlock } from '../utils/approvalUnlock';
 import { approvalToolTitleKey, isRecipeScheduledOn, localYmd } from '../utils/approvalTitle';
 import { needsFallbackApprovalCard, settleStaleInterrupts } from '../utils/interruptMessages';
 interface AICookingAssistantProps {
@@ -93,14 +98,14 @@ interface ResponseCardData {
   recipeId?: string;
   recipeName?: string;
   ingredientCount?: number;
-  ingredients?: Array<{ name: string; quantity?: string | number; unit?: string }>;
+  ingredients?: Array<{ name: string; quantity?: string | number; unit?: string; amount_note?: string }>;
   steps?: string[];
   sourceUrl?: string;
   imported?: boolean;
   itemsAdded?: number;
   itemsUpdated?: number;
   itemsRemoved?: number;
-  items?: Array<{ name: string; quantity?: string | number; unit?: string }>;
+  items?: Array<{ name: string; quantity?: string | number; unit?: string; amount_note?: string }>;
   mealPlanId?: string;
   mealType?: string;
   servingDate?: string;
@@ -119,7 +124,7 @@ interface ResponseCardData {
   suggestions?: Array<{
     recipeId?: string;
     recipeName?: string;
-    matchScore?: number;
+    matchScore?: number | null;
     missingIngredients?: string[];
     /** Legacy backend field; prefer recipeName */
     meal_name?: string;
@@ -210,6 +215,12 @@ export function AICookingAssistant({
   } | null>(null);
   const [resumeInFlight, setResumeInFlight] = useState(false);
   const resumeLock = useRef(false);
+  // Set when a resume fails outright; the card is cleared and this offers a retry.
+  const [resumeError, setResumeError] = useState<{
+    approval: { sessionId: string; pendingTools: PendingToolSummary[]; interruptId?: string };
+    decision: 'approve' | 'reject';
+    message: string;
+  } | null>(null);
   const sendPromptRef = useRef<(text: string) => void>(() => undefined);
   const [recognizing, setRecognizing] = useState(false);
   const [recognizeError, setRecognizeError] = useState<string | null>(null);
@@ -222,7 +233,7 @@ export function AICookingAssistant({
   const attachInputRef = useRef<HTMLInputElement>(null);
 
   const suggestedPromptCards = useMemo(() => {
-    const raw = t('ai.suggestedPromptCards', { returnObjects: true });
+    const raw = t('ai.suggestedPromptCards', { returnObjects: true, date: planPromptDate() });
     if (!Array.isArray(raw)) return [] as SuggestedPromptCard[];
     return (raw as SuggestedPromptCard[]).filter(
       (card) =>
@@ -239,7 +250,7 @@ export function AICookingAssistant({
   const chatBodyMode = resolveChatBodyMode(isBootstrapping, messages.length);
   const headerTitle = resolveChatHeaderIsNewChat(isBootstrapping, messages.length)
     ? t('nav.newChat')
-    : sessions.find((s) => s.id === activeSessionId)?.title?.trim() || t('nav.aiChat');
+    : localizeBackendText(t, sessions.find((s) => s.id === activeSessionId)?.title?.trim()) || t('nav.aiChat');
 
   // Load sessions + history on mount
   useEffect(() => {
@@ -510,7 +521,7 @@ export function AICookingAssistant({
       <div className="mt-3 bg-surface border border-line rounded-xl p-4">
         <h3 className="font-medium text-ink">{label}: {card.recipeName}</h3>
         <p className="text-sm text-muted mt-1">
-          {card.ingredientCount ?? 0} ingredients · {steps.length} steps
+          {t('ai.recipeCardCounts', { ingredients: card.ingredientCount ?? 0, steps: steps.length })}
         </p>
         {card.sourceUrl && (
           <p className="text-xs text-muted mt-1 truncate">From: {card.sourceUrl}</p>
@@ -521,9 +532,7 @@ export function AICookingAssistant({
             <ul className="mt-1 text-sm text-muted list-disc pl-5 space-y-0.5">
               {cardIngredients.map((ing, index) => (
                 <li key={`${ing.name}-${index}`}>
-                  {ing.name}
-                  {ing.quantity !== undefined && ing.quantity !== '' ? ` ${ing.quantity}` : ''}
-                  {ing.unit ? ` ${ing.unit}` : ''}
+                  {formatIngredientText(ing)}
                 </li>
               ))}
             </ul>
@@ -562,6 +571,23 @@ export function AICookingAssistant({
     );
   };
 
+  const renderResumeError = () => {
+    if (!resumeError) return null;
+    return (
+      <div role="alert" className="mt-3 rounded-xl border border-line bg-surface p-4">
+        <p className="text-sm text-ink">{resumeError.message}</p>
+        <button
+          type="button"
+          disabled={resumeInFlight}
+          onClick={() => void handleResume(resumeError.decision, resumeError.approval)}
+          className="mt-3 w-full bg-herb text-white py-2 rounded-lg text-sm disabled:opacity-50"
+        >
+          {t('ai.approvalRetry')}
+        </button>
+      </div>
+    );
+  };
+
   const renderPendingApprovalCard = () => {
     if (!pendingApproval) return null;
     return (
@@ -569,7 +595,7 @@ export function AICookingAssistant({
         <p className="text-sm font-medium text-ink">{t('ai.approveTitle')}</p>
         <ul className="mt-2 space-y-1 text-xs text-muted">
           {pendingApproval.pendingTools.map((tool, index) => (
-            <li key={`${tool.name}-${index}`}>
+            <li className="break-words whitespace-pre-line" key={`${tool.name}-${index}`}>
               <span className="font-medium text-ink">{t(approvalToolTitleKey(tool.name))}</span>
               {tool.argsSummary ? ` — ${tool.argsSummary}` : ''}
             </li>
@@ -599,6 +625,7 @@ export function AICookingAssistant({
 
   // Generate a streaming response from the backend
   const generateResponse = async (userInput: string) => {
+    setResumeError(null);
     const assistantId = `assistant-${Date.now()}`;
     const streamingMessage: Message = {
       id: assistantId,
@@ -665,7 +692,7 @@ export function AICookingAssistant({
             flushTokens();
             setMessages(prev => prev.map(message =>
               message.id === assistantId
-                ? { ...message, statusText: status.message }
+                ? { ...message, statusText: toolStatusText(t, status.tool, status.message) }
                 : message
             ));
           },
@@ -835,17 +862,32 @@ export function AICookingAssistant({
     ]);
   };
 
-  const handleResume = async (decision: 'approve' | 'reject') => {
-    if (!pendingApproval || resumeLock.current) return;
-    const approval = pendingApproval;
+  const handleResume = async (
+    decision: 'approve' | 'reject',
+    retryApproval?: NonNullable<typeof pendingApproval>,
+  ) => {
+    const approval = retryApproval ?? pendingApproval;
+    if (!approval || resumeLock.current) return;
     resumeLock.current = true;
     setResumeInFlight(true);
+    setResumeError(null);
+    const failResume = (message: string) => {
+      // Clear the dead card and offer an inline retry instead of a silent lock.
+      setPendingApproval(null);
+      setResumeError({ approval, decision, message });
+    };
+    await withUnlock(() => {
+      resumeLock.current = false;
+      setResumeInFlight(false);
+    }, async () => {
     try {
-      const response = await chatApi.resume({
-        sessionId: approval.sessionId,
-        decision,
-        ...(approval.interruptId ? { interruptId: approval.interruptId } : {}),
-      });
+      const response = await withTimeout(
+        chatApi.resume({
+          sessionId: approval.sessionId,
+          decision,
+          ...(approval.interruptId ? { interruptId: approval.interruptId } : {}),
+        }),
+      );
       const outcome = classifyChatResume(response);
       if (outcome.kind === 'expired') {
         setPendingApproval(null);
@@ -875,7 +917,7 @@ export function AICookingAssistant({
         return;
       }
       if (outcome.kind === 'failed' || !response.success || !response.data) {
-        pushAssistantNote(response.message || t('ai.approvalFailed'));
+        failResume(response.message || t('ai.approvalFailed'));
         return;
       }
 
@@ -904,6 +946,9 @@ export function AICookingAssistant({
         ...settleStaleInterrupts(prev, false, t('ai.approvalResolved')),
         ...additions,
       ]);
+      // The result is on screen: drop "Applying…" now instead of after the follow-up refreshes.
+      resumeLock.current = false;
+      setResumeInFlight(false);
       if (finalized.type && finalized.type !== 'text' && finalized.type !== 'error' && finalized.type !== 'interrupt') {
         await refreshAfterAgentAction(finalized.type);
       }
@@ -922,11 +967,9 @@ export function AICookingAssistant({
       }
     } catch (error) {
       console.error('Chat resume failed', error);
-      pushAssistantNote(t('ai.approvalFailed'));
-    } finally {
-      resumeLock.current = false;
-      setResumeInFlight(false);
+      failResume(t('ai.approvalFailed'));
     }
+    });
   };
 
   const handleSwitchSession = async (sessionId: string) => {
@@ -943,6 +986,7 @@ export function AICookingAssistant({
         await refreshSessions();
         setActiveSessionId(created.data.id);
         setPendingApproval(null);
+        setResumeError(null);
         setMessages([]);
         setSuggestedRecipes([]);
         setSelectedRecipe(null);
@@ -1011,9 +1055,9 @@ export function AICookingAssistant({
       instructions: recipe.instructions,
       cookTime: recipe.cookTime,
       ingredients: recipe.ingredients.map((ing: any) => ({
-        name: ing.name,
-        quantity: ing.quantity,
-        unit: ing.unit,
+        ...(resolveAmount(ing).vague
+          ? { name: resolveAmount(ing).name, quantity: 0, unit: '', ...(resolveAmount(ing).note ? { amount_note: resolveAmount(ing).note } : {}) }
+          : { name: ing.name, quantity: ing.quantity, unit: ing.unit }),
       })),
       image: recipe.image ? { public_id: 'ai-gen', url: recipe.image } : null
     };
@@ -1166,7 +1210,15 @@ export function AICookingAssistant({
           <div className="w-full max-w-3xl mx-auto my-auto">
             <ChatEmptyState
               suggestedPromptCards={suggestedPromptCards}
-              onSelectPrompt={setInputValue}
+              onSelectPrompt={(prompt) => {
+                // The 7-day plan chip sends right away (like the Pantry one); other chips only prefill.
+                const planPrompt = t('ai.emptyPrompts.calendar', { date: planPromptDate() });
+                if (prompt === planPrompt && !isTyping && !resumeInFlight && !pendingApproval) {
+                  sendPromptRef.current(prompt);
+                } else {
+                  setInputValue(prompt);
+                }
+              }}
               onViewPantry={onViewPantry}
               onViewShoppingList={onViewShoppingList}
               onSnapFridge={handleAttachPantryImage}
@@ -1202,11 +1254,11 @@ export function AICookingAssistant({
                 <div className="mb-6">
                   <h3 className="font-medium text-ink mb-2">{t('ai.ingredients')}</h3>
                   <ul className="space-y-2">
-                    {selectedRecipe.ingredients.map((ingredient: { quantity?: string | number; unit?: string; name: string }, index: number) => (
+                    {selectedRecipe.ingredients.map((ingredient: { quantity?: string | number; unit?: string; name: string; amount_note?: string }, index: number) => (
                       <li key={index} className="flex items-center">
                         <div className="w-2 h-2 rounded-full bg-herb mr-2" />
                         <span>
-                          {ingredient.quantity} {ingredient.unit} {ingredient.name}
+                          {formatIngredientText(ingredient)}
                         </span>
                       </li>
                     ))}
@@ -1268,7 +1320,7 @@ export function AICookingAssistant({
                             <span className="w-2 h-2 rounded-full bg-muted/70 animate-typing-dot [animation-delay:240ms]" />
                           </div>
                           {message.statusText && (
-                            <p className="text-xs text-muted">{message.statusText}</p>
+                            <p className="text-xs text-muted">{localizeBackendText(t, message.statusText)}</p>
                           )}
                         </div>
                       ) : (
@@ -1276,13 +1328,13 @@ export function AICookingAssistant({
                           <Suspense
                             fallback={
                               <ChatMessageFallback
-                                content={message.content}
+                                content={localizeBackendText(t, message.content)}
                                 variant={message.role === 'user' ? 'user' : 'assistant'}
                               />
                             }
                           >
                             <ChatMessageContent
-                              content={message.content}
+                              content={localizeBackendText(t, message.content)}
                               variant={message.role === 'user' ? 'user' : 'assistant'}
                             />
                           </Suspense>
@@ -1293,7 +1345,7 @@ export function AICookingAssistant({
                             />
                           )}
                           {message.streaming && message.statusText && (
-                            <p className="mt-2 text-xs text-muted">{message.statusText}</p>
+                            <p className="mt-2 text-xs text-muted">{localizeBackendText(t, message.statusText)}</p>
                           )}
                           {message.type === 'quota_upsell' && onViewSubscription ? (
                             <button
@@ -1385,9 +1437,7 @@ export function AICookingAssistant({
                         <div className="flex flex-wrap gap-2 mt-3">
                           {(message.cardData.items ?? []).map((item, index) => (
                             <span key={`${item.name}-${index}`} className="text-xs bg-sage/50 text-herb-deep px-2 py-1 rounded-full">
-                              {item.name}
-                              {item.quantity != null && item.quantity !== '' ? ` ${item.quantity}` : ''}
-                              {item.unit ? ` ${item.unit}` : ''}
+                              {formatIngredientText(item)}
                             </span>
                           ))}
                         </div>
@@ -1414,7 +1464,7 @@ export function AICookingAssistant({
                     )}
                     {message.type === 'meal_suggestions' && message.cardData && (
                       <div className="mt-3 bg-surface border border-line rounded-xl p-4">
-                        <p className="font-medium text-ink mb-2">Meal suggestions</p>
+                        <p className="font-medium text-ink mb-2">{t('ai.mealSuggestions')}</p>
                         <ul className="space-y-2">
                           {(message.cardData.suggestions ?? []).map((s, index) => {
                             const name = s.recipeName ?? s.meal_name;
@@ -1422,9 +1472,9 @@ export function AICookingAssistant({
                             return (
                             <li key={index} className="text-sm text-ink flex justify-between">
                               <span>{name}</span>
-                              <span className="text-muted">
-                                {pct != null ? `${pct}% match` : '—'}
-                              </span>
+                              {pct != null && (
+                                <span className="text-muted">{t('ai.matchPercent', { pct })}</span>
+                              )}
                             </li>
                             );
                           })}
@@ -1437,12 +1487,13 @@ export function AICookingAssistant({
                     {message.type === 'multi_action' && message.cardData && (
                       <div className="mt-3 bg-surface border border-line rounded-xl p-4">
                         <p className="font-medium text-ink">
-                          Completed {message.cardData.actionCount ?? 0} action(s)
+                          {t('ai.multiAction.completed', { count: multiActionCount(message.cardData) })}
                         </p>
                         <ul className="mt-2 text-sm text-muted space-y-1">
-                          {(message.cardData.actions ?? []).map((action, index) => (
-                            <li key={index}>{String(action.message ?? action.tool ?? 'Action')}</li>
-                          ))}
+                          {(message.cardData.actions ?? []).map((action, index) => {
+                            const label = describeAction(action as MultiActionEntry);
+                            return <li key={index}>{t(label.key, label.params)}</li>;
+                          })}
                         </ul>
                       </div>
                     )}
@@ -1477,6 +1528,9 @@ export function AICookingAssistant({
                     </div>
                   </div>
                 </div>
+              )}
+              {resumeError && !pendingApproval && (
+                <div className="max-w-3xl mx-auto w-full px-3 sm:px-4">{renderResumeError()}</div>
               )}
               {showFallbackApprovalCard && (
                 <div className="max-w-3xl mx-auto w-full px-3 sm:px-4">{renderPendingApprovalCard()}</div>

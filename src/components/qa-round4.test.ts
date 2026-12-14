@@ -21,7 +21,7 @@ describe('recipe form unit dropdown', () => {
   it('RecipeManager does not restrict UnitSelect by kind or system', () => {
     const src = read('src/components/RecipeManager.tsx');
     const blocks = src.match(/<UnitSelect[\s\S]*?\/>/g) ?? [];
-    assert.ok(blocks.length >= 2);
+    assert.ok(blocks.length >= 1); // add + edit forms share renderAmountFields
     for (const b of blocks) {
       assert.doesNotMatch(b, /kind=/);
       assert.doesNotMatch(b, /preferSystemUnits/);
@@ -63,7 +63,7 @@ describe('shared shopping count', () => {
 describe('calendar and chat wiring', () => {
   it('Plan my week auto-sends; today row expands by local date', () => {
     const cal = read('src/components/Calendar.tsx');
-    assert.match(cal, /onAskAi\(t\('calendar\.planWeekPrompt'\), \{ autoSend: true \}\)/);
+    assert.match(cal, /onAskAi\(t\('calendar\.planWeekPrompt', \{ date: planPromptDate\(\) \}\), \{ autoSend: true \}\)/);
     assert.match(cal, /defaultExpandedDay\(currentWeekStart, now\)/);
     assert.match(read('src/App.tsx'), /pendingPromptAutoSend=\{pendingAiAutoSend\}/);
   });

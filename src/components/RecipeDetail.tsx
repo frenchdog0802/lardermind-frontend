@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { splitInstructionSteps } from '../utils/recipeSteps';
 import { ArrowLeftIcon, CheckCircleIcon, ShoppingCartIcon } from 'lucide-react';
 import { usePantry } from '../contexts/pantryContext';
 import { IngredientEntry, Recipe } from '../api/types';
+import { resolveAmount } from '../utils/vagueAmount';
 import { QuantityLabel } from './UnitSelect';
 import type { MeasurementSystem } from '../utils/units';
 interface RecipeDetailProps {
@@ -13,6 +15,7 @@ export function RecipeDetail({
   recipe,
   onBack
 }: RecipeDetailProps) {
+  const { t } = useTranslation();
   const {
     pantryItems,
     userSettings,
@@ -20,7 +23,8 @@ export function RecipeDetail({
   const measurementSystem = (userSettings.measurement_unit === 'imperial' ? 'imperial' : 'metric') as MeasurementSystem;
   const [cooked] = useState(false);
   const checkIngredientAvailability = (ingredient: IngredientEntry) => {
-    const pantryItem = pantryItems.find(item => item.name.toLowerCase() === ingredient.name.toLowerCase());
+    const cleanName = resolveAmount(ingredient).name.toLowerCase();
+    const pantryItem = pantryItems.find(item => item.name.toLowerCase() === cleanName);
     if (!pantryItem) return 'missing';
     return 'available';
   };
@@ -28,10 +32,10 @@ export function RecipeDetail({
     <div className="flex-1 overflow-y-auto pb-20">
       {/* Header */}
       <div className="container mx-auto px-5 py-6 flex items-center gap-4">
-        <button onClick={onBack} className="lg:hidden p-2 rounded-lg text-muted hover:text-ink hover:bg-sage/50 transition-colors" aria-label="Go back">
+        <button onClick={onBack} className="lg:hidden p-2 rounded-lg text-muted hover:text-ink hover:bg-sage/50 transition-colors" aria-label={t('common.back')}>
           <ArrowLeftIcon size={22} />
         </button>
-        <h1 className="page-title animate-fade-in">Recipe Details</h1>
+        <h1 className="page-title animate-fade-in">{t('recipes.recipeDetails')}</h1>
       </div>
       {/* Recipe Image */}
       {recipe.image?.url ? (
@@ -40,9 +44,6 @@ export function RecipeDetail({
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
           <div className="absolute bottom-0 left-0 right-0 p-6">
             <h2 className="text-2xl font-bold text-white">{recipe.meal_name}</h2>
-            <p className="text-white/90">
-              {/* {recipe.cookTime} mins ??{recipe.difficulty} */} 100 min · Medium
-            </p>
           </div>
         </div>
       ) : (
@@ -63,13 +64,14 @@ export function RecipeDetail({
         </div> : null}
         {/* Ingredients Section */}
         <section className="mb-8 bg-surface p-6 rounded-xl shadow-sm border border-line">
-          <h3 className="text-xl font-bold text-ink mb-4">Ingredients</h3>
+          <h3 className="text-xl font-bold text-ink mb-4">{t('recipes.ingredients')}</h3>
           <ul className="space-y-3">
             {recipe.ingredients.map((ingredient: any, index: number) => {
               const availability = checkIngredientAvailability(ingredient);
+              const amount = resolveAmount(ingredient);
               return <li key={index} className={`flex justify-between items-center p-3 rounded-lg ${availability === 'available' ? 'bg-sage/50 border border-line' : 'bg-gray-50 border border-line'}`}>
                 <span className="font-medium">
-                  {Number(ingredient.quantity) > 0 && (
+                  {!amount.vague && Number(ingredient.quantity) > 0 && (
                     <>
                       <QuantityLabel
                         quantity={Number(ingredient.quantity)}
@@ -81,11 +83,12 @@ export function RecipeDetail({
                       />{' '}
                     </>
                   )}
-                  <span className="capitalize">{ingredient.name}</span>
+                  <span className="capitalize">{amount.name}</span>
+                  {amount.note ? <span className="text-muted text-sm ml-2">{amount.note}</span> : null}
                 </span>
                 {availability === 'missing' && <button className="text-muted flex items-center text-sm font-medium bg-surface px-3 py-1 rounded-lg border border-line">
                   <ShoppingCartIcon size={16} className="mr-1" />
-                  Add to list
+                  {t('recipes.addToList')}
                 </button>}
               </li>;
             })}
@@ -93,7 +96,7 @@ export function RecipeDetail({
         </section>
         {/* Instructions Section */}
         <section className="mb-8 bg-surface p-6 rounded-xl shadow-sm border border-line">
-          <h3 className="text-xl font-bold text-ink mb-4">Instructions</h3>
+          <h3 className="text-xl font-bold text-ink mb-4">{t('recipes.instructions')}</h3>
           {(recipe.instructions?.length ?? 0) > 0 ? (
             <ol className="space-y-5">
               {splitInstructionSteps(recipe.instructions).map((step: string, index: number) => <li key={index} className="flex">
@@ -104,7 +107,7 @@ export function RecipeDetail({
               </li>)}
             </ol>
           ) : (
-            <p className="text-muted">No instructions yet.</p>
+            <p className="text-muted">{t('recipes.noInstructions')}</p>
           )}
         </section>
       </main>

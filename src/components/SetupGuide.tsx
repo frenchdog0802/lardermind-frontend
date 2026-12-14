@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { planPromptDate } from '../utils/planPrompt';
 import {
   CheckIcon,
   ChevronDownIcon,
@@ -103,7 +104,7 @@ export function SetupGuide({ onNavigate, onAskAi }: SetupGuideProps) {
   };
 
   const cookPrompt = t('ai.emptyPrompts.cook');
-  const planPrompt = t('ai.emptyPrompts.calendar');
+  const planPrompt = t('ai.emptyPrompts.calendar', { date: planPromptDate() });
 
   return (
     <div
