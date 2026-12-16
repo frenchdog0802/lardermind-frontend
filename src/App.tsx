@@ -319,6 +319,7 @@ function AppContent() {
             onAskAi={navigateToAiAssistant}
             selectedRecipeId={selectedRecipeId}
             onSelectedRecipeHandled={() => setSelectedRecipeId(null)}
+            onUpgrade={() => setCurrentView('subscription')}
           />
         </div>
       )}

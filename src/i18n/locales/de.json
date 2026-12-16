@@ -390,7 +390,32 @@
     "useQuantity": "Menge verwenden",
     "useAmountNote": "Hinweis verwenden (z. B. eine Prise)",
     "recipeCount_one": "{{count}} Rezept",
-    "recipeCount_other": "{{count}} Rezepte"
+    "recipeCount_other": "{{count}} Rezepte",
+    "nutrition": {
+      "title": "Nährwerte pro Portion",
+      "est": "gesch.",
+      "kcal": "kcal",
+      "protein": "Eiweiß",
+      "carbs": "Kohlenhydrate",
+      "fat": "Fett",
+      "fiber": "Ballaststoffe",
+      "sugar": "Zucker",
+      "sodium": "Natrium",
+      "perServing": "Rezept für {{count}}",
+      "disclaimer": "Geschätzte Nährwerte pro Portion. Keine medizinische oder Ernährungsberatung.",
+      "estimate": "Schätzen",
+      "refresh": "Aktualisieren",
+      "estimating": "Schätze…",
+      "none": "Noch keine Schätzung.",
+      "servings": "Portionen",
+      "chip": "~{{kcal}} kcal",
+      "chipTitle": "Geschätzte Kalorien pro Portion",
+      "proRequired": "Nährwertschätzungen sind eine Pro-Funktion. Upgrade, um zu schätzen oder zu aktualisieren.",
+      "upgrade": "Auf Pro upgraden",
+      "signupRequired": "Registriere dich, um diese Funktion zu nutzen.",
+      "rateLimited": "Zu viele Schätzungen. Bitte später erneut versuchen.",
+      "failed": "Nährwerte konnten nicht geschätzt werden. Bitte erneut versuchen."
+    }
   },
   "ai": {
     "title": "KI-Kochassistent",

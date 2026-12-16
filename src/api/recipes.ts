@@ -16,4 +16,8 @@ export const recipeApi = {
 
     // Delete a recipe by ID
     delete: (id: string | number) => api.delete<void>(`/api/recipe/${id}`),
+
+    // Pro-only: (re)estimate per-serving nutrition. Does not use the AI message quota.
+    estimateNutrition: (id: string | number, servings?: number) =>
+        api.post<Recipe>(`/api/recipe/${id}/nutrition`, servings ? { servings } : {}),
 };

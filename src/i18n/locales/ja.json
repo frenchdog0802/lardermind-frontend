@@ -385,7 +385,32 @@
     "amountNotePlaceholder": "例：少々",
     "useQuantity": "数量を使う",
     "useAmountNote": "メモを使う（例：少々）",
-    "recipeCount_other": "{{count}} 件のレシピ"
+    "recipeCount_other": "{{count}} 件のレシピ",
+    "nutrition": {
+      "title": "1食あたりの栄養",
+      "est": "推定",
+      "kcal": "kcal",
+      "protein": "たんぱく質",
+      "carbs": "炭水化物",
+      "fat": "脂質",
+      "fiber": "食物繊維",
+      "sugar": "糖質",
+      "sodium": "ナトリウム",
+      "perServing": "このレシピは{{count}}人分",
+      "disclaimer": "1食あたりの推定栄養価です。医療・食事に関する助言ではありません。",
+      "estimate": "推定する",
+      "refresh": "再推定",
+      "estimating": "推定中…",
+      "none": "まだ推定がありません。",
+      "servings": "人数",
+      "chip": "約{{kcal}} kcal",
+      "chipTitle": "1食あたりの推定カロリー",
+      "proRequired": "栄養の推定は Pro 機能です。アップグレードしてご利用ください。",
+      "upgrade": "Pro にアップグレード",
+      "signupRequired": "この機能を使うには登録してください。",
+      "rateLimited": "推定の回数が多すぎます。後でもう一度お試しください。",
+      "failed": "栄養を推定できませんでした。もう一度お試しください。"
+    }
   },
   "ai": {
     "title": "AI料理アシスタント",

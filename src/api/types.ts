@@ -74,6 +74,23 @@ export interface Recipe {
         public_id: string;
         url: string;
     } | null;
+    /** Servings the ingredient quantities are for (1..100). Absent/null when unknown or on older backends. */
+    servings?: number | null;
+    /** Per-serving nutrition ESTIMATE. Absent/null when none is stored (or older backend). */
+    nutrition?: RecipeNutrition | null;
+}
+
+export interface RecipeNutrition {
+    kcal: number;
+    protein_g: number;
+    carbs_g: number;
+    fat_g: number;
+    fiber_g?: number;
+    sugar_g?: number;
+    sodium_mg?: number;
+    source?: 'llm' | 'user';
+    /** Unix seconds. */
+    updated_at?: number | null;
 }
 
 export type ShoppingListItem = {
