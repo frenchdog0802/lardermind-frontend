@@ -391,7 +391,32 @@
     "useAmountNote": "Usar una nota (p. ej. una pizca)",
     "recipeCount_one": "{{count}} receta",
     "recipeCount_other": "{{count}} recetas",
-    "recipeCount_many": "{{count}} recetas"
+    "recipeCount_many": "{{count}} recetas",
+    "nutrition": {
+      "title": "Nutrición por ración",
+      "est": "est.",
+      "kcal": "kcal",
+      "protein": "Proteínas",
+      "carbs": "Carbohidratos",
+      "fat": "Grasas",
+      "fiber": "Fibra",
+      "sugar": "Azúcares",
+      "sodium": "Sodio",
+      "perServing": "La receta rinde {{count}}",
+      "disclaimer": "Nutrición estimada por ración. No es consejo médico ni dietético.",
+      "estimate": "Estimar",
+      "refresh": "Actualizar",
+      "estimating": "Estimando…",
+      "none": "Aún no hay estimación.",
+      "servings": "Raciones",
+      "chip": "~{{kcal}} kcal",
+      "chipTitle": "Calorías estimadas por ración",
+      "proRequired": "Las estimaciones nutricionales son una función Pro. Mejora tu plan para estimar o actualizar.",
+      "upgrade": "Mejorar a Pro",
+      "signupRequired": "Regístrate para usar esta función.",
+      "rateLimited": "Demasiadas estimaciones. Inténtalo más tarde.",
+      "failed": "No se pudo estimar la nutrición. Inténtalo de nuevo."
+    }
   },
   "ai": {
     "title": "Asistente de cocina con IA",
