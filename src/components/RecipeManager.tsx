@@ -9,6 +9,8 @@ import { finalizeIngredients, resolveAmount, toNoteRow, toQuantityRow } from '..
 import { localizeFolderName } from '../utils/backendText';
 import { countInFolder, dedupeRecipes, mergeDuplicateFolders, recipeMatchesQuery } from '../utils/recipeList';
 import { Loading } from './Loading';
+import { NutritionPanel } from './NutritionPanel';
+import { readNutrition } from '../utils/nutrition';
 import { UnitSelect, QuantityLabel, preferredUnitForIngredient } from './UnitSelect';
 import { DEFAULT_RECIPE_UNIT, withDisplayedUnits, fromBase, resolveIngredientUnits, resolveSelectedUnit, unitSelectOptions, type MeasurementSystem } from '../utils/units';
 import { AppHeader } from './AppHeader';
@@ -21,6 +23,8 @@ interface RecipeManagerProps {
   onAskAi?: (prompt: string) => void;
   selectedRecipeId?: string | null;
   onSelectedRecipeHandled?: () => void;
+  /** Open the subscription screen (nutrition estimate is Pro-only). */
+  onUpgrade?: () => void;
 }
 
 interface RecipeRowProps {
@@ -34,6 +38,7 @@ interface RecipeRowProps {
 /** Memoised so typing in the search box only re-renders rows whose recipe changed. */
 const RecipeRow = memo(function RecipeRow({ recipe, hasImage, onOpen, onEdit, onDelete }: RecipeRowProps) {
   const { t } = useTranslation();
+  const kcal = readNutrition(recipe)?.kcal ?? null;
   return (
     <li className="p-4">
       <div className="flex justify-between">
@@ -47,6 +52,11 @@ const RecipeRow = memo(function RecipeRow({ recipe, hasImage, onOpen, onEdit, on
           </h3>
           <p className="text-muted text-xs mt-1">
             {t('recipes.ingredientCount', { count: recipe.ingredients.length })}
+            {kcal != null && (
+              <span className="ml-2 inline-block rounded-full bg-sage/60 px-2 py-0.5 text-[11px] font-medium text-herb-deep" title={t('recipes.nutrition.chipTitle')}>
+                {t('recipes.nutrition.chip', { kcal: Math.round(kcal) })}
+              </span>
+            )}
           </p>
         </div>
         <div className="flex flex-col space-y-2">
@@ -105,6 +115,7 @@ export function RecipeManager({
   onAskAi,
   selectedRecipeId,
   onSelectedRecipeHandled,
+  onUpgrade,
 }: RecipeManagerProps) {
   const { t } = useTranslation();
   const {
@@ -824,6 +835,26 @@ export function RecipeManager({
                       className="w-full p-3 border border-line rounded-xl focus:outline-none focus:ring-2 focus:ring-herb/30 focus:border-transparent resize-y"
                     />
                   </div>
+                  {/* Servings (quantities below are for this many servings) */}
+                  <div>
+                    <label htmlFor="servings-edit" className="block text-ink text-sm font-medium mb-1">
+                      {t('recipes.nutrition.servings')}
+                    </label>
+                    <input
+                      id="servings-edit"
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      max={100}
+                      step={1}
+                      value={selectedRecipe.servings ?? ''}
+                      onChange={e => {
+                        const n = Math.round(Number(e.target.value));
+                        setSelectedRecipe({ ...selectedRecipe, servings: e.target.value === '' || !Number.isFinite(n) ? null : Math.min(100, Math.max(1, n)) });
+                      }}
+                      className="w-28 p-3 border border-line rounded-xl bg-surface focus:outline-none focus:ring-2 focus:ring-herb/30 focus:border-transparent"
+                    />
+                  </div>
                   {/* Items List */}
                   <div>
                     <div className="flex justify-between items-center mb-2">
@@ -927,6 +958,15 @@ export function RecipeManager({
                       </li>)}
                     </ul>
                   </div>
+                  <NutritionPanel
+                    recipe={selectedRecipe}
+                    onUpgrade={onUpgrade}
+                    onUpdated={updated => {
+                      setSelectedRecipe(updated);
+                      setRecipes(prev => prev.map(r => r.id === updated.id ? updated : r));
+                      void fetchAllRecipes({ force: true });
+                    }}
+                  />
                   {splitInstructionSteps(selectedRecipe.instructions).length > 0 && (
                     <div className="border-b border-line pb-4">
                       <h4 className="font-medium text-ink mb-2">

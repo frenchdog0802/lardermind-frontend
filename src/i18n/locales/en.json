@@ -390,7 +390,32 @@
     "useQuantity": "Use a quantity instead",
     "useAmountNote": "Use a note instead (e.g. a pinch)",
     "recipeCount_one": "{{count}} recipe",
-    "recipeCount_other": "{{count}} recipes"
+    "recipeCount_other": "{{count}} recipes",
+    "nutrition": {
+      "title": "Nutrition per serving",
+      "est": "est.",
+      "kcal": "kcal",
+      "protein": "Protein",
+      "carbs": "Carbs",
+      "fat": "Fat",
+      "fiber": "Fiber",
+      "sugar": "Sugar",
+      "sodium": "Sodium",
+      "perServing": "Recipe serves {{count}}",
+      "disclaimer": "Estimated nutrition per serving. Not medical or dietary advice.",
+      "estimate": "Estimate",
+      "refresh": "Refresh",
+      "estimating": "Estimating…",
+      "none": "No estimate yet.",
+      "servings": "Servings",
+      "chip": "~{{kcal}} kcal",
+      "chipTitle": "Estimated calories per serving",
+      "proRequired": "Nutrition estimates are a Pro feature. Upgrade to estimate or refresh.",
+      "upgrade": "Upgrade to Pro",
+      "signupRequired": "Sign up to use this feature.",
+      "rateLimited": "Too many estimates. Please try again later.",
+      "failed": "Could not estimate nutrition. Please try again."
+    }
   },
   "ai": {
     "title": "AI Cooking Assistant",

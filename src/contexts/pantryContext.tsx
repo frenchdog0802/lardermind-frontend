@@ -70,10 +70,17 @@ export function normalizeRecipe(raw: Record<string, unknown> | Recipe): Recipe {
 }
 
 /** Backend expects instructions as a single string. */
-function serializeRecipeForApi(recipe: Partial<Recipe>): Record<string, unknown> {
+function serializeRecipeForApi(recipe: Partial<Recipe>, previous?: Recipe): Record<string, unknown> {
   const instructions = recipe.instructions;
+  // Never echo the stored nutrition back: the API would re-save it as a user-typed value and
+  // defeat server-side invalidation. Only send servings when the user changed it (the DTO may
+  // show a legacy "Serves N." fallback that isn't stored).
+  const { servings, ...rest } = recipe;
+  delete rest.nutrition;
+  const servingsChanged = servings !== undefined && (!previous || servings !== (previous.servings ?? undefined));
   return {
-    ...recipe,
+    ...rest,
+    ...(servingsChanged ? { servings } : {}),
     instructions: Array.isArray(instructions)
       ? instructions.filter(Boolean).join('\n')
       : instructions ?? '',
@@ -420,10 +427,17 @@ export function PantryProvider({
     };
     // optimistic update
     const previous = recipesRef.current.find(r => r.id === recipe.id);
+    // The server clears a stale estimate when ingredients/servings change; mirror that locally.
+    const ingSig = (list: Recipe['ingredients']) =>
+      JSON.stringify(list.map(i => [i.name, i.quantity, i.unit, i.amount_note ?? '']));
+    if (previous && normalized.nutrition
+      && (normalized.servings !== previous.servings || ingSig(normalized.ingredients) !== ingSig(previous.ingredients))) {
+      normalized.nutrition = null;
+    }
     setRecipes(prev => prev.map(r => r.id === recipe.id ? normalized : r));
 
     void runOptimisticWrite(
-      () => recipeApi.update(recipe.id, serializeRecipeForApi(recipe) as Partial<Recipe>),
+      () => recipeApi.update(recipe.id, serializeRecipeForApi(recipe, previous) as Partial<Recipe>),
       () => {
         if (previous) setRecipes(prev => prev.map(r => r.id === previous.id ? previous : r));
         else void fetchAllRecipes({ force: true });

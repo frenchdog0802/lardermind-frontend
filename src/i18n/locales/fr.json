@@ -391,7 +391,32 @@
     "useAmountNote": "Utiliser une note (ex. une pincée)",
     "recipeCount_one": "{{count}} recette",
     "recipeCount_other": "{{count}} recettes",
-    "recipeCount_many": "{{count}} recettes"
+    "recipeCount_many": "{{count}} recettes",
+    "nutrition": {
+      "title": "Nutrition par portion",
+      "est": "est.",
+      "kcal": "kcal",
+      "protein": "Protéines",
+      "carbs": "Glucides",
+      "fat": "Lipides",
+      "fiber": "Fibres",
+      "sugar": "Sucres",
+      "sodium": "Sodium",
+      "perServing": "Recette pour {{count}}",
+      "disclaimer": "Nutrition estimée par portion. Ne constitue pas un avis médical ou diététique.",
+      "estimate": "Estimer",
+      "refresh": "Actualiser",
+      "estimating": "Estimation…",
+      "none": "Pas encore d’estimation.",
+      "servings": "Portions",
+      "chip": "~{{kcal}} kcal",
+      "chipTitle": "Calories estimées par portion",
+      "proRequired": "Les estimations nutritionnelles sont une fonctionnalité Pro. Passez à Pro pour estimer ou actualiser.",
+      "upgrade": "Passer à Pro",
+      "signupRequired": "Inscrivez-vous pour utiliser cette fonctionnalité.",
+      "rateLimited": "Trop d’estimations. Réessayez plus tard.",
+      "failed": "Impossible d’estimer la nutrition. Réessayez."
+    }
   },
   "ai": {
     "title": "Assistant culinaire IA",
