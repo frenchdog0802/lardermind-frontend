@@ -80,6 +80,13 @@ export interface Recipe {
     nutrition?: RecipeNutrition | null;
 }
 
+export interface RecipePhotoResult {
+    recipe: Recipe;
+    image: { url: string; public_id: string };
+    cached: boolean;
+    generated: boolean;
+}
+
 export interface RecipeNutrition {
     kcal: number;
     protein_g: number;
@@ -148,6 +155,8 @@ export interface MealPlan {
     recipe_id: string;
     meal_name: string;
     image?: string | null;
+    /** Recipe photo URL resolved server-side. Absent on older backends. */
+    recipe_image_url?: string | null;
     status?: 'PLANNED' | 'PENDING_CONFIRM' | 'CONFIRMED' | 'SKIPPED';
 }
 

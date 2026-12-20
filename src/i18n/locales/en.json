@@ -415,6 +415,13 @@
       "signupRequired": "Sign up to use this feature.",
       "rateLimited": "Too many estimates. Please try again later.",
       "failed": "Could not estimate nutrition. Please try again."
+    },
+    "photo": {
+      "generate": "Generate photo",
+      "regenerate": "Regenerate photo",
+      "generating": "Generating photo...",
+      "quotaExceeded": "Daily photo limit reached. Try again tomorrow.",
+      "failed": "Couldn't generate a photo. Please try again."
     }
   },
   "ai": {

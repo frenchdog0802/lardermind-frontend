@@ -415,6 +415,13 @@
       "signupRequired": "Registriere dich, um diese Funktion zu nutzen.",
       "rateLimited": "Zu viele Schätzungen. Bitte später erneut versuchen.",
       "failed": "Nährwerte konnten nicht geschätzt werden. Bitte erneut versuchen."
+    },
+    "photo": {
+      "generate": "Foto erstellen",
+      "regenerate": "Foto neu erstellen",
+      "generating": "Foto wird erstellt...",
+      "quotaExceeded": "Tageslimit für Fotos erreicht. Versuche es morgen erneut.",
+      "failed": "Foto konnte nicht erstellt werden. Bitte erneut versuchen."
     }
   },
   "ai": {
