@@ -1,9 +1,10 @@
+import { resolveMealThumb } from '../utils/recipePhoto';
 import { resolveAmount } from '../utils/vagueAmount';
 import { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { splitInstructionSteps } from '../utils/recipeSteps';
 import { useTranslation } from 'react-i18next';
 import { planPromptDate } from '../utils/planPrompt';
-import { ChevronLeftIcon, ChevronRightIcon, CheckIcon, PackageIcon, ImageIcon, PlusIcon, TrashIcon, XIcon, AlertCircleIcon, SearchIcon, ChevronDownIcon, CalendarIcon, ListIcon, MoreHorizontalIcon, ChevronUpIcon, ShoppingCartIcon } from 'lucide-react';
+import { ChevronLeftIcon, ChevronRightIcon, CheckIcon, PackageIcon, UtensilsCrossedIcon, PlusIcon, TrashIcon, XIcon, AlertCircleIcon, SearchIcon, ChevronDownIcon, CalendarIcon, ListIcon, MoreHorizontalIcon, ChevronUpIcon, ShoppingCartIcon } from 'lucide-react';
 import { usePantry, normalizeRecipe } from '../contexts/pantryContext';
 import { stockTitleKey, hasLinkedRecipe } from '../utils/stockStatus';
 import { mealPlanApi } from '../api/mealPlan';
@@ -278,13 +279,11 @@ export function Calendar({
     recipes.find((r) => String(r.id) === String(item.recipe_id ?? ''))?.meal_name?.trim() ||
     t('calendar.untitledMeal');
 
-  const mealThumbUrl = (item: MealPlan): string | null => {
-    if (item.image && typeof item.image === 'string' && item.image.trim()) {
-      return item.image.trim();
-    }
-    const recipe = recipes.find((r) => String(r.id) === String(item.recipe_id ?? ''));
-    return recipe?.image?.url ?? null;
-  };
+  const mealThumbUrl = (item: MealPlan): string | null =>
+    resolveMealThumb(
+      item,
+      recipes.find((r) => String(r.id) === String(item.recipe_id ?? ''))?.image?.url ?? null,
+    );
 
   const stockLightClass = (status: MealAvailabilityStatus | undefined) => {
     switch (status) {
@@ -874,7 +873,7 @@ export function Calendar({
                                   <img src={thumb} alt="" width={48} height={48} loading="lazy" decoding="async" className="w-12 h-12 rounded-lg object-cover border border-line" />
                                 ) : (
                                   <div className="w-12 h-12 rounded-lg bg-sage/40 border border-line flex items-center justify-center">
-                                    <ImageIcon size={18} className="text-muted" />
+                                    <UtensilsCrossedIcon size={18} className="text-muted" />
                                   </div>
                                 )}
                                 <span

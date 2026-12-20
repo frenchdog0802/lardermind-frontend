@@ -410,6 +410,13 @@
       "signupRequired": "請註冊以使用此功能。",
       "rateLimited": "估算次數過多，請稍後再試。",
       "failed": "無法估算營養，請再試一次。"
+    },
+    "photo": {
+      "generate": "生成照片",
+      "regenerate": "重新生成照片",
+      "generating": "正在生成照片...",
+      "quotaExceeded": "已達今日照片生成上限，請明天再試。",
+      "failed": "無法生成照片，請再試一次。"
     }
   },
   "ai": {

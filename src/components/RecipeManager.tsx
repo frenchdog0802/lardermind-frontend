@@ -10,6 +10,7 @@ import { localizeFolderName } from '../utils/backendText';
 import { countInFolder, dedupeRecipes, mergeDuplicateFolders, recipeMatchesQuery } from '../utils/recipeList';
 import { Loading } from './Loading';
 import { NutritionPanel } from './NutritionPanel';
+import { RecipePhoto } from './RecipePhoto';
 import { readNutrition } from '../utils/nutrition';
 import { UnitSelect, QuantityLabel, preferredUnitForIngredient } from './UnitSelect';
 import { DEFAULT_RECIPE_UNIT, withDisplayedUnits, fromBase, resolveIngredientUnits, resolveSelectedUnit, unitSelectOptions, type MeasurementSystem } from '../utils/units';
@@ -29,23 +30,23 @@ interface RecipeManagerProps {
 
 interface RecipeRowProps {
   recipe: Recipe;
-  hasImage: boolean;
+  onPhotoUpdated: (recipe: Recipe) => void;
   onOpen: (recipe: Recipe) => void;
   onEdit: (recipe: Recipe) => void;
   onDelete: (recipeId: string) => void;
 }
 
 /** Memoised so typing in the search box only re-renders rows whose recipe changed. */
-const RecipeRow = memo(function RecipeRow({ recipe, hasImage, onOpen, onEdit, onDelete }: RecipeRowProps) {
+const RecipeRow = memo(function RecipeRow({ recipe, onOpen, onEdit, onDelete, onPhotoUpdated }: RecipeRowProps) {
   const { t } = useTranslation();
   const kcal = readNutrition(recipe)?.kcal ?? null;
   return (
     <li className="p-4">
+      <div className="mb-3 cursor-pointer" onClick={() => onOpen(recipe)}>
+        <RecipePhoto recipe={recipe} onUpdated={onPhotoUpdated} className="aspect-[16/10] w-full rounded-xl" />
+      </div>
       <div className="flex justify-between">
         <div className="flex-1 cursor-pointer" onClick={() => onOpen(recipe)}>
-          <div className="flex items-center mb-1">
-            {hasImage && <ImageIcon size={16} className="ml-2 text-muted" />}
-          </div>
           {/* Fixed: Added missing meal_name display */}
           <h3 className="font-medium text-ink mb-1">
             {recipe.meal_name}
@@ -550,6 +551,12 @@ export function RecipeManager({
     setRecipes(prev => prev.filter(r => r.id !== recipeId));
     deleteRecipe(recipeId);
   }, [deleteRecipe]);
+  const handlePhotoUpdated = useCallback((updated: Recipe) => {
+    setRecipes(prev => prev.map(r => r.id === updated.id ? { ...r, image: updated.image } : r));
+    setSelectedRecipe(prev => prev && prev.id === updated.id ? { ...prev, image: updated.image } : prev);
+    void fetchAllRecipes({ force: true });
+  }, [fetchAllRecipes]);
+
   const handleOpenRecipe = useCallback((recipe: Recipe) => {
     setSelectedRecipe(recipe);
     setIsEditing(false);
@@ -748,7 +755,7 @@ export function RecipeManager({
                 {filteredRecipes.map(recipe => <RecipeRow
                   key={recipe.id}
                   recipe={recipe}
-                  hasImage={hasRecipeImage(recipe)}
+                  onPhotoUpdated={handlePhotoUpdated}
                   onOpen={handleOpenRecipe}
                   onEdit={handleEditRecipe}
                   onDelete={handleDeleteRecipe}
@@ -931,9 +938,7 @@ export function RecipeManager({
                       </p>
                     </div>
                   </div>
-                  {hasRecipeImage(selectedRecipe) && <div className="rounded-xl overflow-hidden h-40 my-4">
-                    <img src={selectedRecipe.image!.url} alt={t('recipes.mealAlt')} width={640} height={160} loading="lazy" decoding="async" className="w-full h-full object-cover" />
-                  </div>}
+                  <RecipePhoto recipe={selectedRecipe} variant="detail" onUpdated={handlePhotoUpdated} className="aspect-[16/9] max-h-72 w-full rounded-xl my-4" />
                   <div className="border-t border-b border-line py-4">
                     <h4 className="font-medium text-ink mb-2">
                       {t('recipes.ingredients')}

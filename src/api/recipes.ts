@@ -1,5 +1,5 @@
 import { api } from './client';
-import { Recipe } from './types';
+import { Recipe, RecipePhotoResult } from './types';
 
 export const recipeApi = {
     // List all recipes, optionally filtered by query
@@ -20,4 +20,12 @@ export const recipeApi = {
     // Pro-only: (re)estimate per-serving nutrition. Does not use the AI message quota.
     estimateNutrition: (id: string | number, servings?: number) =>
         api.post<Recipe>(`/api/recipe/${id}/nutrition`, servings ? { servings } : {}),
+
+    // Generate (or, with force, regenerate) the recipe's photo. Daily-limited: 429 RECIPE_PHOTO_QUOTA_EXCEEDED.
+    generatePhoto: (id: string | number, options?: { force?: boolean }) =>
+        api.post<RecipePhotoResult>(`/api/recipe/${id}/photo`, options?.force ? { force: true } : {}),
 };
+
+/** Generate (or force-regenerate) a recipe photo. */
+export const generateRecipePhoto = (recipeId: string, options?: { force?: boolean }) =>
+    recipeApi.generatePhoto(recipeId, options);

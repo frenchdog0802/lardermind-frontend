@@ -416,6 +416,13 @@
       "signupRequired": "Regístrate para usar esta función.",
       "rateLimited": "Demasiadas estimaciones. Inténtalo más tarde.",
       "failed": "No se pudo estimar la nutrición. Inténtalo de nuevo."
+    },
+    "photo": {
+      "generate": "Generar foto",
+      "regenerate": "Regenerar foto",
+      "generating": "Generando foto...",
+      "quotaExceeded": "Has alcanzado el límite diario de fotos. Inténtalo mañana.",
+      "failed": "No se pudo generar la foto. Inténtalo de nuevo."
     }
   },
   "ai": {
