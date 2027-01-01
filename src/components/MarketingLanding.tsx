@@ -376,6 +376,11 @@ export function MarketingLanding({ onGetStarted, onLogin }: MarketingLandingProp
               </a>
             </li>
             <li>
+              <a href="/leftovers/chicken-black-bean-rice" className="hover:text-ink">
+                {t('landing.footer.leftovers')}
+              </a>
+            </li>
+            <li>
               <a href="/legal/privacy-policy.html" className="hover:text-ink">
                 {t('landing.footer.privacy')}
               </a>
